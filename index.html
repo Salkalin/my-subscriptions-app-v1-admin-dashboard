@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>НейроПреза — GPTunneL</title>
+  <meta charset="UTF-8"/>
+  <!-- PROTECTED: meta type -->
+  <meta name="type" value="website" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css"/>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    /* === PROTECTED: Framework Reset === */
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Inter','Montserrat',system-ui,sans-serif;background:#000;overflow:hidden;height:100vh;display:flex;flex-direction:column}
+
+    /* === PROTECTED: Slide Transition Engine === */
+    .slide{opacity:0;transform:translateX(60px);transition:all .5s cubic-bezier(.4,0,.2,1);pointer-events:none;position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:40px}
+    .slide.active{opacity:1;transform:translateX(0);pointer-events:auto}
+    .slide.prev{opacity:0;transform:translateX(-60px)}
+
+    /* hide nav bar — site mode */
+    .bar{display:none!important}
+    .progress-wrap{display:none!important}
+
+    /* modal for editing */
+    .ed-overlay{position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(8px);z-index:3000;display:none;align-items:center;justify-content:center;padding:20px}
+    .ed-overlay.open{display:flex}
+    .ed-modal{background:#11141c;border:1px solid rgba(255,255,255,.08);border-radius:16px;width:100%;max-width:520px;max-height:90vh;overflow-y:auto;color:#e6e9ef}
+    .ed-h{padding:18px 22px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;justify-content:space-between;align-items:center}
+    .ed-h h3{color:#fff;font-size:16px;font-weight:600}
+    .ed-h .x{cursor:pointer;color:#7a8194;font-size:18px;background:0;border:0}
+    .ed-h .x:hover{color:#fff}
+    .ed-b{padding:20px 22px}
+    .ed-f{padding:14px 22px;border-top:1px solid rgba(255,255,255,.06);display:flex;justify-content:flex-end;gap:8px}
+
+    /* drawer for "deep dive" */
+    .dr-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);z-index:2500;display:none}
+    .dr-overlay.open{display:block}
+    .dr{position:fixed;top:0;right:0;bottom:0;width:560px;max-width:100vw;background:#0f1218;border-left:1px solid rgba(255,255,255,.08);transform:translateX(100%);transition:transform .35s cubic-bezier(.4,0,.2,1);z-index:2501;overflow-y:auto;color:#e6e9ef}
+    .dr.open{transform:translateX(0)}
+    .dr-h{padding:20px 24px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#0f1218;z-index:2}
+    .dr-h h3{color:#fff;font-size:17px;font-weight:600}
+    .dr-h .x{cursor:pointer;color:#7a8194;font-size:18px;background:0;border:0}
+    .dr-b{padding:22px 24px}
+    .dr-section{margin-bottom:22px}
+    .dr-section h4{color:#a8b0c2;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+    .info-row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px}
+    .info-row:last-child{border:0}
+    .info-row span:first-child{color:#7a8194}
+    .info-row span:last-child{color:#fff;font-weight:500}
+
+    .seg{display:inline-flex;background:#1a1e28;border:1px solid rgba(255,255,255,.06);border-radius:9px;padding:3px;gap:2px}
+    .seg button{background:0;border:0;color:#a8b0c2;font-size:12px;font-weight:500;padding:6px 14px;border-radius:7px;cursor:pointer;font-family:inherit;transition:all .15s}
+    .seg button.act{background:linear-gradient(135deg,#7c5cff,#3aa0ff);color:#fff}
+
+    .ach-pick{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;max-height:300px;overflow-y:auto;margin-bottom:12px}
+    .ach-pick label{display:flex;gap:10px;padding:10px;background:#0f1218;border:1px solid rgba(255,255,255,.06);border-radius:9px;cursor:pointer;align-items:center;transition:all .15s}
+    .ach-pick label:hover{background:#171b25;border-color:rgba(124,92,255,.3)}
+    .ach-pick input{accent-color:#7c5cff}
+    .ach-pick .ic{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0}
+    .ach-pick .nm{color:#fff;font-size:12px;font-weight:500;line-height:1.2}
+    .ach-pick .pt{color:#f59e0b;font-size:10px;margin-top:2px}
+
+    .badge-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+    .badge-item{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;background:rgba(124,92,255,.12);border:1px solid rgba(124,92,255,.3);border-radius:18px;font-size:11px;color:#cbb6ff}
+    .badge-item button{background:0;border:0;color:#9d83ff;cursor:pointer;font-size:11px;padding:0;margin-left:2px}
+    .badge-item button:hover{color:#fff}
+
+    /* === EDITABLE: Slide Content Styles === */
+    .slide i.fa-solid,.slide i.fa-regular,.slide i.fa-brands{color:inherit}
+    .slide{padding:0!important;align-items:stretch!important;justify-content:flex-start!important;position:absolute;inset:0;transition:opacity .25s;transform:none!important}
+    .slide:not(.active){display:none}
+    .slide.active{opacity:1!important;transform:none!important}
+    .app{display:flex;width:100%;height:100%;background:#0b0d12;color:#e6e9ef;font-family:'Inter',sans-serif}
+    .sidebar{width:240px;background:#0f1218;border-right:1px solid rgba(255,255,255,.06);display:flex;flex-direction:column;padding:18px 12px;flex-shrink:0}
+    .logo{display:flex;align-items:center;gap:10px;padding:8px 10px 22px 10px;border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:14px}
+    .logo-ic{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#7c5cff,#3aa0ff);display:flex;align-items:center;justify-content:center;color:#fff;font-size:16px}
+    .logo-tx{color:#fff;font-weight:700;font-size:15px;letter-spacing:.2px}
+    .logo-tx small{display:block;color:#7a8194;font-size:10px;font-weight:500;letter-spacing:.5px;text-transform:uppercase}
+    .nav-group{color:#5b6478;font-size:10px;text-transform:uppercase;letter-spacing:.8px;padding:14px 12px 6px;font-weight:600}
+    .nav-it{display:flex;align-items:center;gap:11px;padding:9px 12px;border-radius:8px;color:#a8b0c2;font-size:13px;cursor:pointer;transition:all .15s;font-weight:500;border:none;background:0;width:100%;text-align:left;font-family:inherit}
+    .nav-it i{width:16px;text-align:center;font-size:13px;color:#7a8194}
+    .nav-it:hover{background:rgba(255,255,255,.04);color:#fff}
+    .nav-it.act{background:linear-gradient(135deg,rgba(124,92,255,.18),rgba(58,160,255,.12));color:#fff}
+    .nav-it.act i{color:#9d83ff}
+    .nav-it .badge{margin-left:auto;background:#ef4444;color:#fff;font-size:10px;padding:2px 6px;border-radius:8px;font-weight:600}
+
+    .main{flex:1;display:flex;flex-direction:column;overflow:hidden}
+    .topbar{height:60px;background:#0f1218;border-bottom:1px solid rgba(255,255,255,.06);display:flex;align-items:center;padding:0 24px;gap:16px;flex-shrink:0}
+    .search{flex:1;max-width:380px;position:relative}
+    .search input{width:100%;background:#1a1e28;border:1px solid rgba(255,255,255,.06);border-radius:9px;padding:9px 12px 9px 36px;color:#e6e9ef;font-size:13px;font-family:inherit;outline:none;transition:border .15s}
+    .search input:focus{border-color:#7c5cff}
+    .search i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:#5b6478;font-size:13px}
+    .top-act{display:flex;align-items:center;gap:8px;margin-left:auto}
+    .top-btn{width:36px;height:36px;border-radius:9px;background:#1a1e28;border:1px solid rgba(255,255,255,.06);color:#a8b0c2;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;position:relative;transition:all .15s}
+    .top-btn:hover{background:#222836;color:#fff}
+    .top-btn .dot{position:absolute;top:8px;right:8px;width:7px;height:7px;background:#ef4444;border-radius:50%;border:2px solid #1a1e28}
+    .avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#7c5cff,#3aa0ff);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:600;font-size:13px;cursor:pointer}
+
+    .content{flex:1;overflow-y:auto;padding:24px}
+    .content::-webkit-scrollbar{width:8px}
+    .content::-webkit-scrollbar-track{background:0}
+    .content::-webkit-scrollbar-thumb{background:rgba(255,255,255,.06);border-radius:4px}
+    .ph{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px}
+    .ph h1{color:#fff;font-size:22px;font-weight:700;margin-bottom:4px}
+    .ph p{color:#7a8194;font-size:13px}
+    .ph-act{display:flex;gap:8px}
+    .b{padding:9px 16px;border-radius:9px;font-size:13px;font-weight:500;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:7px;transition:all .15s;font-family:inherit}
+    .b-prim{background:linear-gradient(135deg,#7c5cff,#3aa0ff);color:#fff}
+    .b-prim:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(124,92,255,.4)}
+    .b-sec{background:#1a1e28;color:#e6e9ef;border:1px solid rgba(255,255,255,.08)}
+    .b-sec:hover{background:#222836}
+    .b-gh{background:0;color:#a8b0c2;border:1px solid rgba(255,255,255,.08)}
+    .b-gh:hover{background:rgba(255,255,255,.04);color:#fff}
+
+    .grid{display:grid;gap:16px}
+    .g4{grid-template-columns:repeat(4,1fr)}
+    .g3{grid-template-columns:repeat(3,1fr)}
+    .g2{grid-template-columns:repeat(2,1fr)}
+    .g23{grid-template-columns:2fr 1fr}
+    .card{background:#11141c;border:1px solid rgba(255,255,255,.05);border-radius:14px;padding:18px}
+    .card-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+    .card-h h3{color:#fff;font-size:14px;font-weight:600}
+    .card-h .ms{color:#5b6478;font-size:12px;display:flex;align-items:center;gap:6px;cursor:pointer}
+
+    .kpi-ic{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;margin-bottom:12px}
+    .kpi-l{color:#7a8194;font-size:12px;margin-bottom:4px;font-weight:500}
+    .kpi-v{color:#fff;font-size:24px;font-weight:700;letter-spacing:-.5px}
+    .kpi-d{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600;margin-top:6px}
+    .up{color:#22c55e}
+    .dn{color:#ef4444}
+    .sp{color:#7a8194;font-weight:400;margin-left:3px}
+
+    .tbl{width:100%;border-collapse:collapse}
+    .tbl th{text-align:left;color:#5b6478;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.06)}
+    .tbl td{padding:12px;border-bottom:1px solid rgba(255,255,255,.04);color:#e6e9ef;font-size:13px}
+    .tbl tr:hover{background:rgba(255,255,255,.02)}
+    .tbl tr:last-child td{border:0}
+    .ch{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:6px;font-size:11px;font-weight:600}
+    .ch-g{background:rgba(34,197,94,.12);color:#22c55e}
+    .ch-r{background:rgba(239,68,68,.12);color:#ef4444}
+    .ch-y{background:rgba(245,158,11,.12);color:#f59e0b}
+    .ch-b{background:rgba(58,160,255,.12);color:#3aa0ff}
+    .ch-p{background:rgba(124,92,255,.14);color:#9d83ff}
+    .ch-s{background:rgba(255,255,255,.06);color:#a8b0c2}
+    .ucell{display:flex;align-items:center;gap:10px}
+    .uav{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:600;flex-shrink:0}
+    .uname{color:#fff;font-weight:500;font-size:13px}
+    .uem{color:#7a8194;font-size:11px}
+
+    .alert{display:flex;gap:12px;padding:13px;background:rgba(239,68,68,.06);border:1px solid rgba(239,68,68,.2);border-radius:10px;margin-bottom:10px}
+    .alert.warn{background:rgba(245,158,11,.06);border-color:rgba(245,158,11,.2)}
+    .alert i{color:#ef4444;font-size:14px;margin-top:2px}
+    .alert.warn i{color:#f59e0b}
+    .alert h4{color:#fff;font-size:13px;font-weight:600;margin-bottom:3px}
+    .alert p{color:#a8b0c2;font-size:11px;line-height:1.45}
+    .alert .alert-act{margin-left:auto;color:#3aa0ff;font-size:11px;font-weight:600;cursor:pointer;flex-shrink:0;align-self:center}
+
+    .lchart{position:relative;height:200px}
+    .lchart svg{width:100%;height:100%;overflow:visible}
+    .bchart{display:flex;align-items:flex-end;gap:8px;height:140px;padding-top:10px}
+    .bar{flex:1;background:linear-gradient(180deg,#7c5cff,rgba(124,92,255,.3));border-radius:5px 5px 0 0;position:relative;transition:all .2s;cursor:pointer;min-height:6px}
+    .bar:hover{filter:brightness(1.2)}
+    .bar-l{text-align:center;font-size:10px;color:#5b6478;margin-top:6px;font-weight:500}
+
+    .input,.sel,.tarea{width:100%;background:#1a1e28;border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:10px 12px;color:#e6e9ef;font-size:13px;font-family:inherit;outline:none;transition:border .15s}
+    .input:focus,.sel:focus,.tarea:focus{border-color:#7c5cff}
+    .lbl{display:block;color:#a8b0c2;font-size:12px;font-weight:500;margin-bottom:6px}
+    .field{margin-bottom:14px}
+    .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;align-items:center}
+    .fchip{padding:7px 12px;background:#1a1e28;border:1px solid rgba(255,255,255,.08);border-radius:8px;color:#a8b0c2;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
+    .fchip:hover,.fchip.act{background:rgba(124,92,255,.14);border-color:rgba(124,92,255,.4);color:#fff}
+
+    .progress{height:6px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden;margin-top:6px}
+    .pf{height:100%;background:linear-gradient(90deg,#7c5cff,#3aa0ff);border-radius:3px}
+
+    .heatmap{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+    .hcell{aspect-ratio:1;border-radius:4px;background:rgba(124,92,255,.1);transition:all .2s;cursor:pointer}
+    .hcell:hover{transform:scale(1.15)}
+
+    .legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px}
+    .lg{display:flex;align-items:center;gap:6px;font-size:11px;color:#a8b0c2}
+    .lg-d{width:9px;height:9px;border-radius:50%}
+
+    .tabs{display:flex;gap:4px;border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:18px}
+    .tab{padding:10px 14px;color:#7a8194;font-size:13px;font-weight:500;cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;background:0;border-top:0;border-left:0;border-right:0;font-family:inherit}
+    .tab:hover{color:#e6e9ef}
+    .tab.act{color:#fff;border-bottom-color:#7c5cff}
+
+    .toggle{position:relative;width:38px;height:22px;background:#1a1e28;border-radius:11px;cursor:pointer;border:1px solid rgba(255,255,255,.08);transition:all .2s}
+    .toggle.on{background:linear-gradient(135deg,#7c5cff,#3aa0ff);border-color:transparent}
+    .toggle::after{content:'';position:absolute;top:2px;left:2px;width:16px;height:16px;background:#fff;border-radius:50%;transition:all .2s}
+    .toggle.on::after{left:18px}
+
+    .donut{width:160px;height:160px;margin:0 auto;position:relative}
+    .donut svg{transform:rotate(-90deg)}
+    .donut-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+    .donut-c .v{font-size:24px;font-weight:700;color:#fff}
+    .donut-c .l{font-size:11px;color:#7a8194;margin-top:2px}
+
+    .slider-row{display:flex;align-items:center;gap:14px;margin-bottom:14px}
+    .slider-row .lbl{margin:0;flex:0 0 130px;font-size:12px}
+    .slider-input{flex:1;-webkit-appearance:none;appearance:none;height:5px;background:#1a1e28;border-radius:3px;outline:none}
+    .slider-input::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:linear-gradient(135deg,#7c5cff,#3aa0ff);cursor:pointer;border:2px solid #fff}
+    .slider-val{flex:0 0 70px;text-align:right;color:#fff;font-weight:600;font-size:13px}
+
+    .empty{text-align:center;padding:40px 20px;color:#5b6478}
+    .empty i{font-size:32px;margin-bottom:10px;color:#3a3f4d}
+
+    .step{display:flex;align-items:flex-start;gap:12px;padding:12px;background:#0f1218;border-radius:10px;margin-bottom:8px;border-left:3px solid #7c5cff}
+    .step-n{width:24px;height:24px;border-radius:50%;background:rgba(124,92,255,.2);color:#9d83ff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:11px;flex-shrink:0}
+    .step h4{color:#fff;font-size:13px;font-weight:600;margin-bottom:3px}
+    .step p{color:#a8b0c2;font-size:11px}
+
+    @media (max-width:900px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g2,.g23{grid-template-columns:1fr}.sidebar{display:none}}
+
+    /* === PROTECTED: UI Controls === */
+    .btn{display:flex;align-items:center;gap:6px;padding:6px 14px;border:none;border-radius:980px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.85);font-size:13px;cursor:pointer;transition:all .2s;font:inherit;height:2rem;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+    .btn:hover{background:rgba(255,255,255,.15)}
+    .btn:active{transform:scale(.96)}
+    .btn:disabled{opacity:.25;cursor:not-allowed;transform:none}
+    .xmenu{position:absolute;bottom:100%;left:0;margin-bottom:8px;background:rgba(30,30,30,.9);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:6px;display:none;flex-direction:column;gap:1px;min-width:220px;box-shadow:0 12px 48px rgba(0,0,0,.6);z-index:100}
+    .xmenu.open{display:flex}
+    .xi{display:flex;align-items:center;gap:10px;padding:8px 12px;border:none;border-radius:10px;background:0;color:rgba(255,255,255,.85);font-size:13px;cursor:pointer;transition:all .15s;font:inherit;text-align:left;white-space:nowrap}
+    .xi:hover{background:rgba(255,255,255,.08)}
+    .xi i{width:20px;text-align:center;font-size:15px}
+    .xi .ext{margin-left:auto;font-size:10px;color:#666;background:rgba(255,255,255,.06);padding:2px 7px;border-radius:6px;font-weight:500}
+    .toast{position:fixed;top:20px;right:20px;background:rgba(30,30,30,.9);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);border:1px solid rgba(255,255,255,.08);color:rgba(255,255,255,.85);padding:12px 18px;border-radius:14px;font-size:13px;z-index:1000;transform:translateY(-20px);opacity:0;transition:all .35s cubic-bezier(.4,0,.2,1);display:flex;align-items:center;gap:10px;box-shadow:0 12px 48px rgba(0,0,0,.5);max-width:300px}
+    .toast.show{transform:translateY(0);opacity:1}
+    .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:2000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+    .modal-overlay.open{opacity:1;pointer-events:auto}
+    .modal{background:rgba(30,30,30,.95);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:32px;max-width:420px;width:90%;color:rgba(255,255,255,.9);box-shadow:0 24px 80px rgba(0,0,0,.6);transform:scale(.95) translateY(10px);transition:transform .3s cubic-bezier(.4,0,.2,1)}
+    .modal-overlay.open .modal{transform:scale(1) translateY(0)}
+    .modal h3{font-size:18px;font-weight:600;margin-bottom:8px}
+    .modal p{font-size:14px;color:rgba(255,255,255,.6);line-height:1.5;margin-bottom:20px}
+    .modal-btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border:none;border-radius:12px;font-size:14px;font-weight:500;cursor:pointer;transition:all .2s;font:inherit}
+    .modal-btn:hover{transform:translateY(-1px)}
+    .modal-btn.primary{background:rgba(255,255,255,.12);color:#fff}
+    .modal-btn.primary:hover{background:rgba(255,255,255,.2)}
+    .progress-wrap{height:2px;background:rgba(255,255,255,.05)}
+    .progress-fill{height:100%;background:rgba(255,255,255,.4);transition:width .5s cubic-bezier(.4,0,.2,1);border-radius:9px}
+    .bar{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;background:rgba(18,18,18,.8);backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px)}
+    .counter{color:rgba(255,255,255,.3);font-size:13px;min-width:40px;text-align:center;margin:0 8px;font-weight:500}
+  </style>
+</head>
+<body>
+  <!-- PROTECTED: Progress Bar -->
+  <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
+
+  <!-- EDITABLE: Slides Container -->
+  <div style="flex:1;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden" id="slidesContainer">
+
+    <!-- ===== SLIDE 1: Главный дашборд ===== -->
+    <div class="slide active" style="background:#0b0d12" data-slide="0">
+      <div style="display:none">1 / 7</div>
+      <div class="app">
+        <!-- SIDEBAR (общий для всех слайдов через копирование) -->
+        <aside class="sidebar">
+          <div class="logo">
+            <div class="logo-ic"><i class="fa-solid fa-layer-group"></i></div>
+            <div class="logo-tx">SubHub<small>Admin Console</small></div>
+          </div>
+          <div class="nav-group">Главное</div>
+          <button class="nav-it act" onclick="go(0-cur)"><i class="fa-solid fa-gauge-high"></i>Дашборд</button>
+          <button class="nav-it" onclick="go(1-cur)"><i class="fa-solid fa-users"></i>Пользователи</button>
+          <button class="nav-it" onclick="go(2-cur)"><i class="fa-solid fa-rectangle-list"></i>Подписки<span class="badge">12</span></button>
+          <button class="nav-it" onclick="go(3-cur)"><i class="fa-solid fa-chart-pie"></i>Аналитика сервисов</button>
+          <button class="nav-it" onclick="go(4-cur)"><i class="fa-solid fa-coins"></i>Биллинг</button>
+          <div class="nav-group">Рост</div>
+          <button class="nav-it" onclick="go(5-cur)"><i class="fa-solid fa-bullhorn"></i>Маркетинг</button>
+          <button class="nav-it" onclick="go(6-cur)"><i class="fa-solid fa-trophy"></i>Геймификация</button>
+          <button class="nav-it" onclick="go(7-cur)"><i class="fa-solid fa-brain"></i>Smart-аналитика</button>
+          <div class="nav-group">Система</div>
+          <button class="nav-it"><i class="fa-solid fa-shield-halved"></i>Безопасность</button>
+          <button class="nav-it"><i class="fa-solid fa-gear"></i>Настройки</button>
+        </aside>
+
+        <div class="main">
+          <header class="topbar">
+            <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input placeholder="Поиск пользователей, транзакций, подписок... (Ctrl+F)"/></div>
+            <div class="top-act">
+              <button class="top-btn" title="Тема"><i class="fa-solid fa-moon"></i></button>
+              <button class="top-btn" title="Уведомления"><i class="fa-solid fa-bell"></i><span class="dot"></span></button>
+              <button class="top-btn" title="Помощь"><i class="fa-solid fa-circle-question"></i></button>
+              <div class="avatar">АП</div>
+            </div>
+          </header>
+
+          <div class="content">
+            <div class="ph">
+              <div>
+                <h1>Главный дашборд</h1>
+                <p>Сводка по сервису · 14 ноября 2025 · обновлено 2 мин. назад</p>
+              </div>
+              <div class="ph-act">
+                <button class="b b-gh"><i class="fa-regular fa-calendar"></i>Последние 30 дней</button>
+                <button class="b b-sec"><i class="fa-solid fa-download"></i>Отчёт PDF</button>
+                <button class="b b-prim"><i class="fa-solid fa-plus"></i>Создать рассылку</button>
+              </div>
+            </div>
+
+            <!-- KPI -->
+            <div class="grid g4" style="margin-bottom:18px">
+              <div class="card">
+                <div class="kpi-ic" style="background:rgba(124,92,255,.15);color:#9d83ff"><i class="fa-solid fa-users"></i></div>
+                <div class="kpi-l">Активные пользователи</div>
+                <div class="kpi-v">48 392</div>
+                <div class="kpi-d up"><i class="fa-solid fa-arrow-trend-up"></i>+12.4%<span class="sp">vs прошлый месяц</span></div>
+              </div>
+              <div class="card">
+                <div class="kpi-ic" style="background:rgba(34,197,94,.15);color:#22c55e"><i class="fa-solid fa-ruble-sign"></i></div>
+                <div class="kpi-l">MRR</div>
+                <div class="kpi-v">8.42M ₽</div>
+                <div class="kpi-d up"><i class="fa-solid fa-arrow-trend-up"></i>+8.7%<span class="sp">ARR: 101M ₽</span></div>
+              </div>
+              <div class="card">
+                <div class="kpi-ic" style="background:rgba(239,68,68,.15);color:#ef4444"><i class="fa-solid fa-user-minus"></i></div>
+                <div class="kpi-l">Churn rate</div>
+                <div class="kpi-v">3.2%</div>
+                <div class="kpi-d dn"><i class="fa-solid fa-arrow-trend-up"></i>+0.4 п.п.<span class="sp">внимание</span></div>
+              </div>
+              <div class="card">
+                <div class="kpi-ic" style="background:rgba(58,160,255,.15);color:#3aa0ff"><i class="fa-solid fa-chart-line"></i></div>
+                <div class="kpi-l">LTV / CAC</div>
+                <div class="kpi-v">3.8x</div>
+                <div class="kpi-d up"><i class="fa-solid fa-arrow-trend-up"></i>ROMI 280%<span class="sp">отлично</span></div>
+              </div>
+            </div>
+
+            <!-- Графики -->
+            <div class="grid g23" style="margin-bottom:18px">
+              <div class="card">
+                <div class="card-h">
+                  <h3>Динамика MRR и новых пользователей</h3>
+                  <div style="display:flex;gap:6px">
+                    <button class="fchip act">30д</button>
+                    <button class="fchip">90д</button>
+                    <button class="fchip">12м</button>
+                  </div>
+                </div>
+                <div class="lchart">
+                  <svg viewBox="0 0 600 200" preserveAspectRatio="none">
+                    <defs>
+                      <linearGradient id="g1" x1="0" x2="0" y1="0" y2="1">
+                        <stop offset="0" stop-color="#7c5cff" stop-opacity=".4"/>
+                        <stop offset="1" stop-color="#7c5cff" stop-opacity="0"/>
+                      </linearGradient>
+                    </defs>
+                    <g stroke="rgba(255,255,255,.04)" stroke-width="1">
+                      <line x1="0" y1="40" x2="600" y2="40"/>
+                      <line x1="0" y1="90" x2="600" y2="90"/>
+                      <line x1="0" y1="140" x2="600" y2="140"/>
+                      <line x1="0" y1="190" x2="600" y2="190"/>
+                    </g>
+                    <path d="M0,160 L50,140 L100,150 L150,120 L200,110 L250,90 L300,95 L350,75 L400,60 L450,55 L500,40 L550,35 L600,25 L600,200 L0,200 Z" fill="url(#g1)"/>
+                    <path d="M0,160 L50,140 L100,150 L150,120 L200,110 L250,90 L300,95 L350,75 L400,60 L450,55 L500,40 L550,35 L600,25" fill="none" stroke="#7c5cff" stroke-width="2.5"/>
+                    <path d="M0,170 L50,165 L100,150 L150,148 L200,130 L250,125 L300,115 L350,105 L400,95 L450,80 L500,72 L550,65 L600,55" fill="none" stroke="#3aa0ff" stroke-width="2.5" stroke-dasharray="4 4"/>
+                    <g fill="#fff"><circle cx="600" cy="25" r="4"/><circle cx="600" cy="55" r="3" fill="#3aa0ff"/></g>
+                  </svg>
+                </div>
+                <div class="legend">
+                  <div class="lg"><span class="lg-d" style="background:#7c5cff"></span>MRR (млн ₽)</div>
+                  <div class="lg"><span class="lg-d" style="background:#3aa0ff"></span>Новые пользователи</div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-h"><h3>Аномалии и оповещения</h3><span class="ch ch-r">3</span></div>
+                <div class="alert">
+                  <i class="fa-solid fa-triangle-exclamation"></i>
+                  <div style="flex:1">
+                    <h4>Рост Churn на 23%</h4>
+                    <p>За последние 24ч. отток превысил скользящее среднее. Подозрение на проблему оплат.</p>
+                  </div>
+                  <span class="alert-act">К деталям →</span>
+                </div>
+                <div class="alert warn">
+                  <i class="fa-solid fa-circle-exclamation"></i>
+                  <div style="flex:1">
+                    <h4>Decline rate 6.8%</h4>
+                    <p>Robokassa: рост неуспешных платежей. Рекомендуется переключить приоритет на UnitPay.</p>
+                  </div>
+                  <span class="alert-act">К деталям →</span>
+                </div>
+                <div class="alert warn">
+                  <i class="fa-solid fa-bolt"></i>
+                  <div style="flex:1">
+                    <h4>API: latency p95 ↑</h4>
+                    <p>Партнёр «MTS» — средняя задержка 480 мс (норма &lt;250 мс).</p>
+                  </div>
+                  <span class="alert-act">К деталям →</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Нижний ряд -->
+            <div class="grid g3">
+              <div class="card">
+                <div class="card-h"><h3>Топ внешних сервисов</h3><span class="ms">за 30 дн</span></div>
+                <div style="display:flex;flex-direction:column;gap:11px">
+                  <div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;color:#e6e9ef;margin-bottom:4px"><span><i class="fa-brands fa-spotify" style="color:#1ed760;margin-right:7px"></i>Spotify</span><span style="color:#7a8194">12 480</span></div>
+                    <div class="progress"><div class="pf" style="width:92%"></div></div>
+                  </div>
+                  <div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;color:#e6e9ef;margin-bottom:4px"><span><i class="fa-brands fa-youtube" style="color:#ff0000;margin-right:7px"></i>YouTube Premium</span><span style="color:#7a8194">10 230</span></div>
+                    <div class="progress"><div class="pf" style="width:78%"></div></div>
+                  </div>
+                  <div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;color:#e6e9ef;margin-bottom:4px"><span><i class="fa-solid fa-film" style="color:#e50914;margin-right:7px"></i>Netflix</span><span style="color:#7a8194">8 125</span></div>
+                    <div class="progress"><div class="pf" style="width:62%"></div></div>
+                  </div>
+                  <div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;color:#e6e9ef;margin-bottom:4px"><span><i class="fa-solid fa-music" style="color:#ff5500;margin-right:7px"></i>Я.Музыка</span><span style="color:#7a8194">6 890</span></div>
+                    <div class="progress"><div class="pf" style="width:53%"></div></div>
+                  </div>
+                  <div>
+                    <div style="display:flex;justify-content:space-between;font-size:12px;color:#e6e9ef;margin-bottom:4px"><span><i class="fa-solid fa-dumbbell" style="color:#22c55e;margin-right:7px"></i>FitnessApp</span><span style="color:#7a8194">3 412</span></div>
+                    <div class="progress"><div class="pf" style="width:26%"></div></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-h">
+                  <h3>Новые пользователи</h3>
+                  <div class="seg" id="newUsersSeg">
+                    <button class="act" data-period="day">День</button>
+                    <button data-period="week">Неделя</button>
+                  </div>
+                </div>
+                <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:8px">
+                  <div id="newUsersValue" style="color:#fff;font-size:28px;font-weight:700">412</div>
+                  <div id="newUsersDelta" class="kpi-d up" style="margin:0"><i class="fa-solid fa-arrow-trend-up"></i>+8.2%<span class="sp">vs вчера</span></div>
+                </div>
+                <div class="lchart" style="height:120px">
+                  <svg id="newUsersChart" viewBox="0 0 600 120" preserveAspectRatio="none">
+                    <defs><linearGradient id="gnu" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3aa0ff" stop-opacity=".4"/><stop offset="1" stop-color="#3aa0ff" stop-opacity="0"/></linearGradient></defs>
+                  </svg>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:10px;color:#5b6478" id="newUsersLabels"></div>
+              </div>
+
+              <div class="card">
+                <div class="card-h"><h3>Риск оттока</h3><span class="ch ch-r">ML</span></div>
+                <div class="donut">
+                  <svg width="160" height="160" viewBox="0 0 160 160">
+                    <circle cx="80" cy="80" r="64" fill="none" stroke="rgba(255,255,255,.05)" stroke-width="14"/>
+                    <circle cx="80" cy="80" r="64" fill="none" stroke="#ef4444" stroke-width="14" stroke-dasharray="80 402" stroke-linecap="round"/>
+                    <circle cx="80" cy="80" r="64" fill="none" stroke="#f59e0b" stroke-width="14" stroke-dasharray="100 402" stroke-dashoffset="-80" stroke-linecap="round"/>
+                  </svg>
+                  <div class="donut-c"><div class="v">2 184</div><div class="l">в зоне риска</div></div>
+                </div>
+                <div class="legend" style="justify-content:center">
+                  <div class="lg"><span class="lg-d" style="background:#ef4444"></span>Высокий 820</div>
+                  <div class="lg"><span class="lg-d" style="background:#f59e0b"></span>Средний 1364</div>
+                </div>
+                <button class="b b-sec" style="width:100%;margin-top:14px;justify-content:center">Посмотреть список →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SLIDE 2: Пользователи (CRM) ===== -->
+    <div class="slide" style="background:#0b0d12" data-slide="1">
+      <div style="display:none">2 / 8</div>
+      <div class="app">
+        <aside class="sidebar">
+          <div class="logo"><div class="logo-ic"><i class="fa-solid fa-layer-group"></i></div><div class="logo-tx">SubHub<small>Admin Console</small></div></div>
+          <div class="nav-group">Главное</div>
+          <button class="nav-it" onclick="go(0-cur)"><i class="fa-solid fa-gauge-high"></i>Дашборд</button>
+          <button class="nav-it act" onclick="go(1-cur)"><i class="fa-solid fa-users"></i>Пользователи</button>
+          <button class="nav-it" onclick="go(2-cur)"><i class="fa-solid fa-rectangle-list"></i>Подписки<span class="badge">12</span></button>
+          <button class="nav-it" onclick="go(3-cur)"><i class="fa-solid fa-chart-pie"></i>Аналитика сервисов</button>
+          <button class="nav-it" onclick="go(4-cur)"><i class="fa-solid fa-coins"></i>Биллинг</button>
+          <div class="nav-group">Рост</div>
+          <button class="nav-it" onclick="go(5-cur)"><i class="fa-solid fa-bullhorn"></i>Маркетинг</button>
+          <button class="nav-it" onclick="go(6-cur)"><i class="fa-solid fa-trophy"></i>Геймификация</button>
+          <button class="nav-it" onclick="go(7-cur)"><i class="fa-solid fa-brain"></i>Smart-аналитика</button>
+          <div class="nav-group">Система</div>
+          <button class="nav-it"><i class="fa-solid fa-shield-halved"></i>Безопасность</button>
+          <button class="nav-it"><i class="fa-solid fa-gear"></i>Настройки</button>
+        </aside>
+
+        <div class="main">
+          <header class="topbar">
+            <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input placeholder="Поиск по email, ID, телефону..."/></div>
+            <div class="top-act"><button class="top-btn"><i class="fa-solid fa-moon"></i></button><button class="top-btn"><i class="fa-solid fa-bell"></i><span class="dot"></span></button><div class="avatar">АП</div></div>
+          </header>
+          <div class="content">
+            <div class="ph">
+              <div><h1>Пользователи (CRM)</h1><p>Всего: 48 392 · Активных: 38 120 · Платящих: 12 480</p></div>
+              <div class="ph-act"><button class="b b-gh"><i class="fa-solid fa-filter"></i>Сегменты</button><button class="b b-sec"><i class="fa-solid fa-file-export"></i>Экспорт CSV</button><button class="b b-prim"><i class="fa-solid fa-envelope"></i>Создать рассылку</button></div>
+            </div>
+
+            <div class="card" style="margin-bottom:14px;padding:14px 16px">
+              <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:end">
+                <div>
+                  <label class="lbl"><i class="fa-solid fa-location-dot" style="color:#9d83ff;margin-right:5px"></i>Регион</label>
+                  <select class="sel" id="fltRegion">
+                    <option value="">Все регионы</option>
+                    <option>Москва</option><option>СПб</option><option>Казань</option>
+                    <option>Новосибирск</option><option>Екатеринбург</option><option>Краснодар</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="lbl"><i class="fa-solid fa-cake-candles" style="color:#3aa0ff;margin-right:5px"></i>Возраст</label>
+                  <select class="sel" id="fltAge">
+                    <option value="">Любой</option>
+                    <option>18–24</option><option>25–34</option><option>35–44</option><option>45+</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="lbl"><i class="fa-solid fa-venus-mars" style="color:#22c55e;margin-right:5px"></i>Пол</label>
+                  <select class="sel" id="fltGender">
+                    <option value="">Все</option><option>Мужской</option><option>Женский</option>
+                  </select>
+                </div>
+                <button class="b b-sec" onclick="resetFilters()" style="height:38px"><i class="fa-solid fa-rotate-left"></i>Сбросить</button>
+              </div>
+            </div>
+
+            <div class="filters">
+              <button class="fchip act" data-status=""><i class="fa-solid fa-circle" style="color:#22c55e;font-size:7px"></i>Все</button>
+              <button class="fchip" data-status="Pro">Pro-тариф</button>
+              <button class="fchip" data-status="Триал">Триал</button>
+              <button class="fchip" data-status="Просрочка">Просрочка</button>
+              <button class="fchip" data-status="risk"><i class="fa-solid fa-fire" style="color:#ef4444"></i>Высокий риск оттока</button>
+            </div>
+
+            <div class="card" style="padding:0;overflow:hidden">
+              <table class="tbl">
+                <thead><tr>
+                  <th style="width:30px"><input type="checkbox" style="accent-color:#7c5cff"/></th>
+                  <th>ID</th><th>Пользователь</th><th>Тариф</th><th>Возраст</th><th>Пол</th><th>LTV</th><th>Регион</th><th>Риск</th><th>Регистрация</th><th></th>
+                </tr></thead>
+                <tbody id="usersTbody"></tbody>
+              </table>
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-top:1px solid rgba(255,255,255,.06)">
+                <span style="color:#7a8194;font-size:12px" id="usersCount">Показано 0 из 0</span>
+                <div style="display:flex;gap:6px">
+                  <button class="fchip"><i class="fa-solid fa-chevron-left"></i></button>
+                  <button class="fchip act">1</button><button class="fchip">2</button><button class="fchip">3</button>
+                  <span style="color:#5b6478;align-self:center">...</span>
+                  <button class="fchip">2 305</button>
+                  <button class="fchip"><i class="fa-solid fa-chevron-right"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SLIDE 3: Подписки ===== -->
+    <div class="slide" style="background:#0b0d12" data-slide="2">
+      <div style="display:none">3 / 8</div>
+      <div class="app">
+        <aside class="sidebar">
+          <div class="logo"><div class="logo-ic"><i class="fa-solid fa-layer-group"></i></div><div class="logo-tx">SubHub<small>Admin Console</small></div></div>
+          <div class="nav-group">Главное</div>
+          <button class="nav-it" onclick="go(0-cur)"><i class="fa-solid fa-gauge-high"></i>Дашборд</button>
+          <button class="nav-it" onclick="go(1-cur)"><i class="fa-solid fa-users"></i>Пользователи</button>
+          <button class="nav-it act" onclick="go(2-cur)"><i class="fa-solid fa-rectangle-list"></i>Подписки<span class="badge">12</span></button>
+          <button class="nav-it" onclick="go(3-cur)"><i class="fa-solid fa-chart-pie"></i>Аналитика сервисов</button>
+          <button class="nav-it" onclick="go(4-cur)"><i class="fa-solid fa-coins"></i>Биллинг</button>
+          <div class="nav-group">Рост</div>
+          <button class="nav-it" onclick="go(5-cur)"><i class="fa-solid fa-bullhorn"></i>Маркетинг</button>
+          <button class="nav-it" onclick="go(6-cur)"><i class="fa-solid fa-trophy"></i>Геймификация</button>
+          <button class="nav-it" onclick="go(7-cur)"><i class="fa-solid fa-brain"></i>Smart-аналитика</button>
+          <div class="nav-group">Система</div>
+          <button class="nav-it"><i class="fa-solid fa-shield-halved"></i>Безопасность</button>
+          <button class="nav-it"><i class="fa-solid fa-gear"></i>Настройки</button>
+        </aside>
+
+        <div class="main">
+          <header class="topbar">
+            <div class="search" style="max-width:480px"><i class="fa-solid fa-magnifying-glass"></i><input id="subUserSearch" placeholder="Найти пользователя по ID (например: U-00001)" oninput="searchSubsByUser()"/></div>
+            <div class="top-act"><button class="top-btn"><i class="fa-solid fa-moon"></i></button><button class="top-btn"><i class="fa-solid fa-bell"></i><span class="dot"></span></button><div class="avatar">АП</div></div>
+          </header>
+          <div class="content">
+            <div class="ph">
+              <div><h1>Управление подписками</h1><p>Внутренняя подписка SubHub: <b style="color:#9d83ff">12 480 платящих</b> · MRR 8.42M ₽ · Внешние подписки: 87 240</p></div>
+              <div class="ph-act"><button class="b b-sec"><i class="fa-solid fa-store"></i>Каталог сервисов</button><button class="b b-prim"><i class="fa-solid fa-plus"></i>Добавить сервис</button></div>
+            </div>
+
+            <!-- Внутренняя подписка SubHub — приоритет -->
+            <div class="card" style="margin-bottom:18px;background:linear-gradient(135deg,rgba(124,92,255,.12),rgba(58,160,255,.06));border:1px solid rgba(124,92,255,.25)">
+              <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+                <div class="logo-ic" style="width:42px;height:42px;font-size:18px"><i class="fa-solid fa-layer-group"></i></div>
+                <div style="flex:1">
+                  <h3 style="color:#fff;font-size:16px;font-weight:700">Внутренняя подписка SubHub</h3>
+                  <p style="color:#a8b0c2;font-size:12px;margin-top:2px">Наша основная монетизация — пользователи, которые платят SubHub за управление подписками</p>
+                </div>
+                <span class="ch ch-p" style="font-size:12px;padding:5px 12px">главное</span>
+              </div>
+              <div class="grid g4">
+                <div style="background:#0f1218;padding:14px;border-radius:10px">
+                  <div class="kpi-l">Платящих за SubHub</div>
+                  <div class="kpi-v" style="color:#9d83ff">12 480</div>
+                  <div class="kpi-d up"><i class="fa-solid fa-arrow-trend-up"></i>+8.7%<span class="sp">vs мес.</span></div>
+                </div>
+                <div style="background:#0f1218;padding:14px;border-radius:10px">
+                  <div class="kpi-l">Pro · 599 ₽/мес</div>
+                  <div class="kpi-v" style="color:#fff">9 240</div>
+                  <div class="kpi-d up"><i class="fa-solid fa-arrow-trend-up"></i>+412 за неделю</div>
+                </div>
+                <div style="background:#0f1218;padding:14px;border-radius:10px">
+                  <div class="kpi-l">Pro+Плюс · 1 499 ₽/мес</div>
+                  <div class="kpi-v" style="color:#fff">2 184</div>
+                  <div class="kpi-d up"><i class="fa-solid fa-arrow-trend-up"></i>+18%</div>
+                </div>
+                <div style="background:#0f1218;padding:14px;border-radius:10px">
+                  <div class="kpi-l">Базовый · 199 ₽/мес</div>
+                  <div class="kpi-v" style="color:#fff">1 056</div>
+                  <div class="kpi-d dn"><i class="fa-solid fa-arrow-trend-down"></i>−4.2%</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="tabs">
+              <button class="tab act" data-subtab="internal">Платящие SubHub</button>
+              <button class="tab" data-subtab="external">Внешние подписки пользователей</button>
+            </div>
+
+            <!-- Подвкладка: внутренние подписчики SubHub -->
+            <div id="subTabInternal">
+              <div class="filters">
+                <button class="fchip act" data-iplan="">Все тарифы SubHub</button>
+                <button class="fchip" data-iplan="Pro+Плюс"><i class="fa-solid fa-crown" style="color:#9d83ff"></i>Pro+Плюс</button>
+                <button class="fchip" data-iplan="Pro">Pro</button>
+                <button class="fchip" data-iplan="Базовый">Базовый</button>
+                <button class="fchip" data-iplan="Просрочка"><i class="fa-solid fa-fire" style="color:#ef4444"></i>Просроченные</button>
+              </div>
+
+              <div class="card" style="padding:0;overflow:hidden">
+                <div style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.05)">
+                  <h3 style="color:#fff;font-size:14px;font-weight:600"><i class="fa-solid fa-layer-group" style="color:#9d83ff;margin-right:7px"></i>Платящие за SubHub</h3>
+                  <span style="color:#7a8194;font-size:12px" id="internalCount"></span>
+                </div>
+                <table class="tbl">
+                  <thead><tr><th>ID</th><th>Тариф SubHub</th><th>Стоимость</th><th>След. списание</th><th>Подписок ведёт</th><th>Способ оплаты</th><th>Статус</th><th></th></tr></thead>
+                  <tbody id="internalTbody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Подвкладка: внешние подписки -->
+            <div id="subTabExternal" style="display:none">
+              <div class="grid g4" style="margin-bottom:18px">
+                <div class="card"><div class="kpi-l">Всего внешних подписок</div><div class="kpi-v">87 240</div><div class="kpi-d up"><i class="fa-solid fa-arrow-trend-up"></i>+1 240 за неделю</div></div>
+                <div class="card"><div class="kpi-l">Сегодня списания</div><div class="kpi-v">3 412</div><div class="kpi-d up"><span class="sp">сумма ~ 1.2M ₽</span></div></div>
+                <div class="card"><div class="kpi-l">Просрочка</div><div class="kpi-v" style="color:#ef4444">1 248</div><div class="kpi-d dn"><i class="fa-solid fa-circle-exclamation"></i>требует действий</div></div>
+                <div class="card"><div class="kpi-l">Отмен за неделю</div><div class="kpi-v">524</div><div class="kpi-d dn"><i class="fa-solid fa-arrow-trend-up"></i>+8.2%</div></div>
+              </div>
+
+              <div class="filters">
+                <button class="fchip act" data-eserv="">Все сервисы</button>
+                <button class="fchip" data-eserv="Spotify"><i class="fa-brands fa-spotify" style="color:#1ed760"></i>Spotify</button>
+                <button class="fchip" data-eserv="Netflix"><i class="fa-solid fa-film" style="color:#e50914"></i>Netflix</button>
+                <button class="fchip" data-eserv="YouTube Premium"><i class="fa-brands fa-youtube" style="color:#ff0000"></i>YouTube</button>
+                <button class="fchip" data-eserv="Развлечения">Развлечения</button>
+                <button class="fchip" data-eserv="Работа">Работа</button>
+                <button class="fchip" data-eserv="Просрочка"><i class="fa-solid fa-fire" style="color:#ef4444"></i>Просроченные</button>
+              </div>
+
+              <div class="card" style="padding:0;overflow:hidden">
+                <div style="padding:14px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.05)">
+                  <h3 style="color:#fff;font-size:14px;font-weight:600">Внешние подписки пользователей</h3>
+                  <span style="color:#7a8194;font-size:12px" id="externalCount"></span>
+                </div>
+                <table class="tbl">
+                  <thead><tr><th>ID подписки</th><th>ID пользователя</th><th>Сервис</th><th>Категория</th><th>Стоимость</th><th>След. списание</th><th>Способ оплаты</th><th>Статус</th></tr></thead>
+                  <tbody id="externalTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SLIDE 4: Аналитика по сервисам ===== -->
+    <div class="slide" style="background:#0b0d12" data-slide="3">
+      <div style="display:none">4 / 8</div>
+      <div class="app">
+        <aside class="sidebar">
+          <div class="logo"><div class="logo-ic"><i class="fa-solid fa-layer-group"></i></div><div class="logo-tx">SubHub<small>Admin Console</small></div></div>
+          <div class="nav-group">Главное</div>
+          <button class="nav-it" onclick="go(0-cur)"><i class="fa-solid fa-gauge-high"></i>Дашборд</button>
+          <button class="nav-it" onclick="go(1-cur)"><i class="fa-solid fa-users"></i>Пользователи</button>
+          <button class="nav-it" onclick="go(2-cur)"><i class="fa-solid fa-rectangle-list"></i>Подписки<span class="badge">12</span></button>
+          <button class="nav-it act" onclick="go(3-cur)"><i class="fa-solid fa-chart-pie"></i>Аналитика сервисов</button>
+          <button class="nav-it" onclick="go(4-cur)"><i class="fa-solid fa-coins"></i>Биллинг</button>
+          <div class="nav-group">Рост</div>
+          <button class="nav-it" onclick="go(5-cur)"><i class="fa-solid fa-bullhorn"></i>Маркетинг</button>
+          <button class="nav-it" onclick="go(6-cur)"><i class="fa-solid fa-trophy"></i>Геймификация</button>
+          <button class="nav-it" onclick="go(7-cur)"><i class="fa-solid fa-brain"></i>Smart-аналитика</button>
+          <div class="nav-group">Система</div>
+          <button class="nav-it"><i class="fa-solid fa-shield-halved"></i>Безопасность</button>
+          <button class="nav-it"><i class="fa-solid fa-gear"></i>Настройки</button>
+        </aside>
+        <div class="main">
+          <header class="topbar">
+            <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input placeholder="Поиск сервиса или категории..."/></div>
+            <div class="top-act"><button class="top-btn"><i class="fa-solid fa-moon"></i></button><button class="top-btn"><i class="fa-solid fa-bell"></i></button><div class="avatar">АП</div></div>
+          </header>
+          <div class="content">
+            <div class="ph">
+              <div><h1>Аналитика по сервисам</h1><p>Какие подписки оплачивают пользователи · срез по региону, полу и возрасту</p></div>
+              <div class="ph-act"><button class="b b-sec"><i class="fa-solid fa-rotate-left"></i>Сброс</button><button class="b b-prim"><i class="fa-solid fa-file-export"></i>Экспорт CSV</button></div>
+            </div>
+
+            <!-- Фильтры аналитики -->
+            <div class="card" style="margin-bottom:18px;padding:16px">
+              <div style="display:grid;grid-template-columns:repeat(4,1fr) auto;gap:12px;align-items:end">
+                <div>
+                  <label class="lbl"><i class="fa-solid fa-location-dot" style="color:#9d83ff;margin-right:5px"></i>Регион</label>
+                  <select class="sel" id="anRegion" onchange="renderAnalytics()">
+                    <option value="">Все регионы</option>
+                    <option>Москва</option><option>СПб</option><option>Казань</option>
+                    <option>Новосибирск</option><option>Екатеринбург</option><option>Краснодар</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="lbl"><i class="fa-solid fa-cake-candles" style="color:#3aa0ff;margin-right:5px"></i>Возраст</label>
+                  <select class="sel" id="anAge" onchange="renderAnalytics()">
+                    <option value="">Любой</option>
+                    <option>18–24</option><option>25–34</option><option>35–44</option><option>45+</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="lbl"><i class="fa-solid fa-venus-mars" style="color:#22c55e;margin-right:5px"></i>Пол</label>
+                  <select class="sel" id="anGender" onchange="renderAnalytics()">
+                    <option value="">Все</option><option>Мужской</option><option>Женский</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="lbl"><i class="fa-solid fa-tag" style="color:#f59e0b;margin-right:5px"></i>Тариф SubHub</label>
+                  <select class="sel" id="anPlan" onchange="renderAnalytics()">
+                    <option value="">Все тарифы</option>
+                    <option>Pro+Плюс</option><option>Pro</option><option>Базовый</option><option>Бесплатный</option>
+                  </select>
+                </div>
+                <button class="b b-sec" onclick="resetAnalytics()" style="height:38px"><i class="fa-solid fa-rotate-left"></i>Сбросить</button>
+              </div>
+              <div id="anSummary" style="margin-top:14px;color:#a8b0c2;font-size:12px"></div>
+            </div>
+
+            <!-- KPI среза -->
+            <div class="grid g4" style="margin-bottom:18px" id="anKpis"></div>
+
+            <!-- Топ сервисы / категории -->
+            <div class="grid g2" style="margin-bottom:18px">
+              <div class="card">
+                <div class="card-h"><h3><i class="fa-solid fa-medal" style="color:#f59e0b;margin-right:7px"></i>Топ сервисов в срезе</h3><span class="ms" id="anServicesNote">по числу подписок</span></div>
+                <div id="anServices" style="display:flex;flex-direction:column;gap:11px"></div>
+              </div>
+              <div class="card">
+                <div class="card-h"><h3><i class="fa-solid fa-shapes" style="color:#9d83ff;margin-right:7px"></i>Категории</h3><span class="ms">распределение</span></div>
+                <div id="anCategories" style="display:flex;flex-direction:column;gap:11px"></div>
+              </div>
+            </div>
+
+            <!-- Кросс-таблица: возраст × категория -->
+            <div class="card">
+              <div class="card-h"><h3><i class="fa-solid fa-table" style="color:#3aa0ff;margin-right:7px"></i>Кросс-срез: возраст × категория</h3>
+                <span class="ms">% пользователей в группе с подпиской на категорию</span>
+              </div>
+              <div style="overflow-x:auto">
+                <table class="tbl" id="anCross">
+                  <thead><tr><th>Возрастная группа</th><th>Развлечения</th><th>Музыка</th><th>Работа / облако</th><th>Фитнес</th><th>Чтение</th><th>Среднее подписок</th></tr></thead>
+                  <tbody></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SLIDE 5: Биллинг ===== -->
+    <div class="slide" style="background:#0b0d12" data-slide="4">
+      <div style="display:none">5 / 8</div>
+      <div class="app">
+        <aside class="sidebar">
+          <div class="logo"><div class="logo-ic"><i class="fa-solid fa-layer-group"></i></div><div class="logo-tx">SubHub<small>Admin Console</small></div></div>
+          <div class="nav-group">Главное</div>
+          <button class="nav-it" onclick="go(0-cur)"><i class="fa-solid fa-gauge-high"></i>Дашборд</button>
+          <button class="nav-it" onclick="go(1-cur)"><i class="fa-solid fa-users"></i>Пользователи</button>
+          <button class="nav-it" onclick="go(2-cur)"><i class="fa-solid fa-rectangle-list"></i>Подписки<span class="badge">12</span></button>
+          <button class="nav-it" onclick="go(3-cur)"><i class="fa-solid fa-chart-pie"></i>Аналитика сервисов</button>
+          <button class="nav-it act" onclick="go(4-cur)"><i class="fa-solid fa-coins"></i>Биллинг</button>
+          <div class="nav-group">Рост</div>
+          <button class="nav-it" onclick="go(5-cur)"><i class="fa-solid fa-bullhorn"></i>Маркетинг</button>
+          <button class="nav-it" onclick="go(6-cur)"><i class="fa-solid fa-trophy"></i>Геймификация</button>
+          <button class="nav-it" onclick="go(7-cur)"><i class="fa-solid fa-brain"></i>Smart-аналитика</button>
+          <div class="nav-group">Система</div>
+          <button class="nav-it"><i class="fa-solid fa-shield-halved"></i>Безопасность</button>
+          <button class="nav-it"><i class="fa-solid fa-gear"></i>Настройки</button>
+        </aside>
+        <div class="main">
+          <header class="topbar">
+            <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input placeholder="ID транзакции, email..."/></div>
+            <div class="top-act"><button class="top-btn"><i class="fa-solid fa-moon"></i></button><button class="top-btn"><i class="fa-solid fa-bell"></i></button><div class="avatar">АП</div></div>
+          </header>
+          <div class="content">
+            <div class="ph">
+              <div><h1>Биллинг и финансы</h1><p>Выручка за 30 дней: 8 420 392 ₽ · Возвратов: 124 580 ₽</p></div>
+              <div class="ph-act"><button class="b b-sec"><i class="fa-solid fa-file-invoice"></i>Отчёты</button><button class="b b-prim"><i class="fa-solid fa-tag"></i>Управление тарифами</button></div>
+            </div>
+
+            <div class="tabs">
+              <button class="tab act">Транзакции</button>
+              <button class="tab">Тарифы</button>
+              <button class="tab">Платёжные шлюзы</button>
+              <button class="tab">Отчёты</button>
+            </div>
+
+            <div class="grid g23" style="margin-bottom:18px">
+              <div class="card">
+                <div class="card-h"><h3>Выручка по дням</h3><span class="ms">октябрь–ноябрь 2025</span></div>
+                <div class="bchart">
+                  <div class="bar" style="height:42%"></div><div class="bar" style="height:55%"></div>
+                  <div class="bar" style="height:48%"></div><div class="bar" style="height:62%"></div>
+                  <div class="bar" style="height:70%"></div><div class="bar" style="height:58%"></div>
+                  <div class="bar" style="height:65%"></div><div class="bar" style="height:75%"></div>
+                  <div class="bar" style="height:68%"></div><div class="bar" style="height:80%"></div>
+                  <div class="bar" style="height:72%"></div><div class="bar" style="height:88%"></div>
+                  <div class="bar" style="height:82%"></div><div class="bar" style="height:95%"></div>
+                </div>
+                <div style="display:flex;justify-content:space-between;margin-top:8px;color:#5b6478;font-size:10px;font-weight:500">
+                  <span>1 ноя</span><span>4</span><span>7</span><span>10</span><span>14</span>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-h"><h3>Структура шлюзов</h3></div>
+                <div class="donut">
+                  <svg width="160" height="160" viewBox="0 0 160 160">
+                    <circle cx="80" cy="80" r="64" fill="none" stroke="#7c5cff" stroke-width="22" stroke-dasharray="180 402"/>
+                    <circle cx="80" cy="80" r="64" fill="none" stroke="#3aa0ff" stroke-width="22" stroke-dasharray="120 402" stroke-dashoffset="-180"/>
+                    <circle cx="80" cy="80" r="64" fill="none" stroke="#22c55e" stroke-width="22" stroke-dasharray="60 402" stroke-dashoffset="-300"/>
+                    <circle cx="80" cy="80" r="64" fill="none" stroke="#f59e0b" stroke-width="22" stroke-dasharray="42 402" stroke-dashoffset="-360"/>
+                  </svg>
+                  <div class="donut-c"><div class="v">8.4M</div><div class="l">₽ за 30 дн</div></div>
+                </div>
+                <div class="legend" style="flex-direction:column;align-items:flex-start;gap:6px;margin-top:14px">
+                  <div class="lg" style="width:100%;justify-content:space-between"><span><span class="lg-d" style="background:#7c5cff"></span>Robokassa</span><b style="color:#fff">45%</b></div>
+                  <div class="lg" style="width:100%;justify-content:space-between"><span><span class="lg-d" style="background:#3aa0ff"></span>UnitPay</span><b style="color:#fff">30%</b></div>
+                  <div class="lg" style="width:100%;justify-content:space-between"><span><span class="lg-d" style="background:#22c55e"></span>Cryptomus</span><b style="color:#fff">15%</b></div>
+                  <div class="lg" style="width:100%;justify-content:space-between"><span><span class="lg-d" style="background:#f59e0b"></span>FreeKassa</span><b style="color:#fff">10%</b></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="padding:0;overflow:hidden">
+              <div style="padding:16px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.05)">
+                <h3 style="color:#fff;font-size:14px;font-weight:600">Последние транзакции</h3>
+                <button class="b b-gh"><i class="fa-solid fa-download"></i>Экспорт</button>
+              </div>
+              <table class="tbl">
+                <thead><tr><th>Дата</th><th>ID</th><th>Пользователь</th><th>Сумма</th><th>Тип</th><th>Шлюз</th><th>Статус</th></tr></thead>
+                <tbody>
+                  <tr><td style="color:#7a8194">14.11 14:32</td><td style="color:#9d83ff">TX-92841</td><td style="color:#a8b0c2;font-family:monospace">U-00001</td><td style="color:#22c55e;font-weight:600">+599 ₽</td><td><span class="ch ch-b">Подписка</span></td><td>Robokassa</td><td><span class="ch ch-g">Успешно</span></td></tr>
+                  <tr><td style="color:#7a8194">14.11 14:18</td><td style="color:#9d83ff">TX-92840</td><td style="color:#a8b0c2;font-family:monospace">U-00002</td><td style="color:#22c55e;font-weight:600">+299 ₽</td><td><span class="ch ch-b">Подписка</span></td><td>UnitPay</td><td><span class="ch ch-g">Успешно</span></td></tr>
+                  <tr><td style="color:#7a8194">14.11 13:55</td><td style="color:#9d83ff">TX-92839</td><td style="color:#a8b0c2;font-family:monospace">U-00004</td><td style="color:#ef4444;font-weight:600">−199 ₽</td><td><span class="ch ch-r">Возврат</span></td><td>Robokassa</td><td><span class="ch ch-g">Успешно</span></td></tr>
+                  <tr><td style="color:#7a8194">14.11 13:42</td><td style="color:#9d83ff">TX-92838</td><td style="color:#a8b0c2;font-family:monospace">U-00003</td><td style="color:#22c55e;font-weight:600">+1 499 ₽</td><td><span class="ch ch-p">Pro+Плюс</span></td><td>Cryptomus</td><td><span class="ch ch-g">Успешно</span></td></tr>
+                  <tr><td style="color:#7a8194">14.11 13:21</td><td style="color:#9d83ff">TX-92837</td><td style="color:#a8b0c2;font-family:monospace">U-00007</td><td style="color:#7a8194;font-weight:600">499 ₽</td><td><span class="ch ch-b">Подписка</span></td><td>Robokassa</td><td><span class="ch ch-r">Ошибка 3DS</span></td></tr>
+                  <tr><td style="color:#7a8194">14.11 13:08</td><td style="color:#9d83ff">TX-92836</td><td style="color:#a8b0c2;font-family:monospace">U-00005</td><td style="color:#22c55e;font-weight:600">+749 ₽</td><td><span class="ch ch-b">Подписка</span></td><td>UnitPay</td><td><span class="ch ch-g">Успешно</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SLIDE 6: Маркетинг ===== -->
+    <div class="slide" style="background:#0b0d12" data-slide="5">
+      <div style="display:none">6 / 8</div>
+      <div class="app">
+        <aside class="sidebar">
+          <div class="logo"><div class="logo-ic"><i class="fa-solid fa-layer-group"></i></div><div class="logo-tx">SubHub<small>Admin Console</small></div></div>
+          <div class="nav-group">Главное</div>
+          <button class="nav-it" onclick="go(0-cur)"><i class="fa-solid fa-gauge-high"></i>Дашборд</button>
+          <button class="nav-it" onclick="go(1-cur)"><i class="fa-solid fa-users"></i>Пользователи</button>
+          <button class="nav-it" onclick="go(2-cur)"><i class="fa-solid fa-rectangle-list"></i>Подписки<span class="badge">12</span></button>
+          <button class="nav-it" onclick="go(3-cur)"><i class="fa-solid fa-chart-pie"></i>Аналитика сервисов</button>
+          <button class="nav-it" onclick="go(4-cur)"><i class="fa-solid fa-coins"></i>Биллинг</button>
+          <div class="nav-group">Рост</div>
+          <button class="nav-it act" onclick="go(5-cur)"><i class="fa-solid fa-bullhorn"></i>Маркетинг</button>
+          <button class="nav-it" onclick="go(6-cur)"><i class="fa-solid fa-trophy"></i>Геймификация</button>
+          <button class="nav-it" onclick="go(7-cur)"><i class="fa-solid fa-brain"></i>Smart-аналитика</button>
+          <div class="nav-group">Система</div>
+          <button class="nav-it"><i class="fa-solid fa-shield-halved"></i>Безопасность</button>
+          <button class="nav-it"><i class="fa-solid fa-gear"></i>Настройки</button>
+        </aside>
+        <div class="main">
+          <header class="topbar">
+            <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input placeholder="Поиск кампаний..."/></div>
+            <div class="top-act"><button class="top-btn"><i class="fa-solid fa-moon"></i></button><button class="top-btn"><i class="fa-solid fa-bell"></i></button><div class="avatar">АП</div></div>
+          </header>
+          <div class="content">
+            <div class="ph">
+              <div><h1>Маркетинг и коммуникации</h1><p>Активных кампаний: 8 · Промокодов: 24 · Реферальная программа: вкл</p></div>
+              <div class="ph-act"><button class="b b-sec"><i class="fa-solid fa-tag"></i>Промокоды</button><button class="b b-prim"><i class="fa-solid fa-paper-plane"></i>Создать рассылку</button></div>
+            </div>
+
+            <div class="tabs">
+              <button class="tab act">Email-рассылки</button>
+              <button class="tab">Push</button>
+              <button class="tab">Промокоды</button>
+              <button class="tab">Реферальная программа</button>
+            </div>
+
+            <div class="grid g23">
+              <div>
+                <div class="card" style="margin-bottom:16px">
+                  <div class="card-h"><h3>Новая рассылка</h3><span class="ch ch-y">Черновик</span></div>
+                  <div class="field">
+                    <label class="lbl">Тема письма</label>
+                    <input class="input" value="Вы сэкономили 5 200 ₽ за этот месяц! 🎉"/>
+                  </div>
+                  <div class="grid g2" style="gap:12px">
+                    <div class="field"><label class="lbl">Аудитория</label>
+                      <select class="sel"><option>Pro-пользователи · 12 480 чел.</option><option>Триал · 3 124 чел.</option><option>Высокий риск оттока · 820 чел.</option></select>
+                    </div>
+                    <div class="field"><label class="lbl">Отправка</label>
+                      <select class="sel"><option>Сейчас</option><option>По расписанию</option></select>
+                    </div>
+                  </div>
+                  <div class="field">
+                    <label class="lbl">Содержимое (HTML)</label>
+                    <textarea class="tarea" rows="5" style="resize:vertical;font-family:monospace;font-size:12px">Привет, {{name}}!
+
+В этом месяце вы сэкономили {{savings}} ₽ благодаря SubHub.
+Откройте отчёт →</textarea>
+                  </div>
+                  <div style="display:flex;gap:8px;justify-content:flex-end">
+                    <button class="b b-gh">Сохранить</button>
+                    <button class="b b-sec"><i class="fa-solid fa-eye"></i>Превью</button>
+                    <button class="b b-prim"><i class="fa-solid fa-paper-plane"></i>Отправить</button>
+                  </div>
+                </div>
+
+                <div class="card" style="padding:0;overflow:hidden">
+                  <div style="padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.05)"><h3 style="color:#fff;font-size:14px;font-weight:600">История кампаний</h3></div>
+                  <table class="tbl">
+                    <thead><tr><th>Кампания</th><th>Аудитория</th><th>Отправлено</th><th>Открытий</th><th>CTR</th><th>Статус</th></tr></thead>
+                    <tbody>
+                      <tr><td style="color:#fff;font-weight:500">Чёрная пятница 2025</td><td>Все Pro</td><td>12 480</td><td>62%</td><td>18.4%</td><td><span class="ch ch-g">Завершена</span></td></tr>
+                      <tr><td style="color:#fff;font-weight:500">Реактивация триал</td><td>Триал 14+ дней</td><td>3 240</td><td>41%</td><td>12.1%</td><td><span class="ch ch-b">Активна</span></td></tr>
+                      <tr><td style="color:#fff;font-weight:500">Экономия за октябрь</td><td>Активные</td><td>38 120</td><td>54%</td><td>22.7%</td><td><span class="ch ch-g">Завершена</span></td></tr>
+                      <tr><td style="color:#fff;font-weight:500">Возврат отписавшихся</td><td>Churn 30 дней</td><td>1 240</td><td>28%</td><td>6.8%</td><td><span class="ch ch-y">Запланирована</span></td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <div class="card" style="margin-bottom:16px">
+                  <div class="card-h"><h3>Эффективность канала</h3></div>
+                  <div style="display:flex;flex-direction:column;gap:14px">
+                    <div>
+                      <div style="display:flex;justify-content:space-between;font-size:12px;color:#e6e9ef;margin-bottom:5px"><span><i class="fa-solid fa-envelope" style="color:#3aa0ff;margin-right:6px"></i>Email</span><b>54.2% open rate</b></div>
+                      <div class="progress"><div class="pf" style="width:54%"></div></div>
+                    </div>
+                    <div>
+                      <div style="display:flex;justify-content:space-between;font-size:12px;color:#e6e9ef;margin-bottom:5px"><span><i class="fa-solid fa-bell" style="color:#f59e0b;margin-right:6px"></i>Push</span><b>72.8% open rate</b></div>
+                      <div class="progress"><div class="pf" style="width:72%;background:linear-gradient(90deg,#f59e0b,#ef4444)"></div></div>
+                    </div>
+                    <div>
+                      <div style="display:flex;justify-content:space-between;font-size:12px;color:#e6e9ef;margin-bottom:5px"><span><i class="fa-solid fa-comment" style="color:#22c55e;margin-right:6px"></i>SMS</span><b>91.4% open rate</b></div>
+                      <div class="progress"><div class="pf" style="width:91%;background:linear-gradient(90deg,#22c55e,#3aa0ff)"></div></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-h"><h3>Активные промокоды</h3><button class="b b-gh" style="padding:5px 10px;font-size:11px"><i class="fa-solid fa-plus"></i>Создать</button></div>
+                  <div style="display:flex;flex-direction:column;gap:8px">
+                    <div style="padding:11px;background:#0f1218;border-radius:9px;display:flex;justify-content:space-between;align-items:center">
+                      <div><div style="color:#9d83ff;font-weight:700;font-family:monospace">BLACK2025</div><div style="color:#7a8194;font-size:11px">−30% · до 30.11</div></div>
+                      <span style="color:#22c55e;font-size:12px;font-weight:600">412/1000</span>
+                    </div>
+                    <div style="padding:11px;background:#0f1218;border-radius:9px;display:flex;justify-content:space-between;align-items:center">
+                      <div><div style="color:#9d83ff;font-weight:700;font-family:monospace">FRIEND50</div><div style="color:#7a8194;font-size:11px">−50% первый месяц</div></div>
+                      <span style="color:#22c55e;font-size:12px;font-weight:600">∞</span>
+                    </div>
+                    <div style="padding:11px;background:#0f1218;border-radius:9px;display:flex;justify-content:space-between;align-items:center">
+                      <div><div style="color:#9d83ff;font-weight:700;font-family:monospace">WELCOME7</div><div style="color:#7a8194;font-size:11px">+7 дней триала</div></div>
+                      <span style="color:#22c55e;font-size:12px;font-weight:600">2 840/∞</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SLIDE 7: Геймификация ===== -->
+    <div class="slide" style="background:#0b0d12" data-slide="6">
+      <div style="display:none">7 / 8</div>
+      <div class="app">
+        <aside class="sidebar">
+          <div class="logo"><div class="logo-ic"><i class="fa-solid fa-layer-group"></i></div><div class="logo-tx">SubHub<small>Admin Console</small></div></div>
+          <div class="nav-group">Главное</div>
+          <button class="nav-it" onclick="go(0-cur)"><i class="fa-solid fa-gauge-high"></i>Дашборд</button>
+          <button class="nav-it" onclick="go(1-cur)"><i class="fa-solid fa-users"></i>Пользователи</button>
+          <button class="nav-it" onclick="go(2-cur)"><i class="fa-solid fa-rectangle-list"></i>Подписки<span class="badge">12</span></button>
+          <button class="nav-it" onclick="go(3-cur)"><i class="fa-solid fa-chart-pie"></i>Аналитика сервисов</button>
+          <button class="nav-it" onclick="go(4-cur)"><i class="fa-solid fa-coins"></i>Биллинг</button>
+          <div class="nav-group">Рост</div>
+          <button class="nav-it" onclick="go(5-cur)"><i class="fa-solid fa-bullhorn"></i>Маркетинг</button>
+          <button class="nav-it act" onclick="go(6-cur)"><i class="fa-solid fa-trophy"></i>Геймификация</button>
+          <button class="nav-it" onclick="go(7-cur)"><i class="fa-solid fa-brain"></i>Smart-аналитика</button>
+          <div class="nav-group">Система</div>
+          <button class="nav-it"><i class="fa-solid fa-shield-halved"></i>Безопасность</button>
+          <button class="nav-it"><i class="fa-solid fa-gear"></i>Настройки</button>
+        </aside>
+        <div class="main">
+          <header class="topbar">
+            <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input placeholder="Поиск достижения..."/></div>
+            <div class="top-act"><button class="top-btn"><i class="fa-solid fa-moon"></i></button><button class="top-btn"><i class="fa-solid fa-bell"></i></button><div class="avatar">АП</div></div>
+          </header>
+          <div class="content">
+            <div class="ph">
+              <div><h1>Геймификация и достижения</h1><p>Активных достижений: 42 · Выдано бейджей: 184 320</p></div>
+              <div class="ph-act"><button class="b b-sec"><i class="fa-solid fa-store"></i>Магазин наград</button><button class="b b-prim"><i class="fa-solid fa-plus"></i>Создать достижение</button></div>
+            </div>
+
+            <div class="grid g4" style="margin-bottom:18px">
+              <div class="card"><div class="kpi-l">Доля с достижениями</div><div class="kpi-v">68.4%</div><div class="kpi-d up"><i class="fa-solid fa-arrow-trend-up"></i>+5.2 п.п.</div></div>
+              <div class="card"><div class="kpi-l">Retention с бейджами</div><div class="kpi-v">82%</div><div class="kpi-d up"><span class="sp">vs 54% без</span></div></div>
+              <div class="card"><div class="kpi-l">Баллов в обороте</div><div class="kpi-v">14.2M</div><div class="kpi-d up"><i class="fa-solid fa-coins" style="color:#f59e0b"></i>экономика</div></div>
+              <div class="card"><div class="kpi-l">Выкуплено наград</div><div class="kpi-v">3 824</div><div class="kpi-d up"><i class="fa-solid fa-arrow-trend-up"></i>+18%</div></div>
+            </div>
+
+            <div class="grid g23">
+              <div class="card">
+                <div class="card-h"><h3>Каталог достижений</h3>
+                  <div style="display:flex;gap:6px"><button class="fchip act">Все</button><button class="fchip">Базовые</button><button class="fchip">Челленджи</button><button class="fchip">Секретные</button></div>
+                </div>
+                <div class="grid g3" style="gap:12px">
+                  <div style="background:#0f1218;border-radius:11px;padding:14px;border:1px solid rgba(34,197,94,.25)">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="width:42px;height:42px;border-radius:10px;background:rgba(34,197,94,.18);display:flex;align-items:center;justify-content:center;color:#22c55e;font-size:18px"><i class="fa-solid fa-seedling"></i></div><span class="ch ch-g">Зелёный</span></div>
+                    <h4 style="color:#fff;font-size:13px;margin-bottom:4px">Первые шаги</h4>
+                    <p style="color:#7a8194;font-size:11px;line-height:1.4">Добавить первую подписку</p>
+                    <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:11px"><span style="color:#f59e0b"><i class="fa-solid fa-coins"></i> 50</span><span style="color:#7a8194">42 184 ✓</span></div>
+                  </div>
+                  <div style="background:#0f1218;border-radius:11px;padding:14px;border:1px solid rgba(58,160,255,.25)">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="width:42px;height:42px;border-radius:10px;background:rgba(58,160,255,.18);display:flex;align-items:center;justify-content:center;color:#3aa0ff;font-size:18px"><i class="fa-solid fa-piggy-bank"></i></div><span class="ch ch-b">Синий</span></div>
+                    <h4 style="color:#fff;font-size:13px;margin-bottom:4px">Экономный</h4>
+                    <p style="color:#7a8194;font-size:11px;line-height:1.4">Сэкономить 1 000 ₽</p>
+                    <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:11px"><span style="color:#f59e0b"><i class="fa-solid fa-coins"></i> 150</span><span style="color:#7a8194">28 540 ✓</span></div>
+                  </div>
+                  <div style="background:#0f1218;border-radius:11px;padding:14px;border:1px solid rgba(124,92,255,.3)">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="width:42px;height:42px;border-radius:10px;background:rgba(124,92,255,.18);display:flex;align-items:center;justify-content:center;color:#9d83ff;font-size:18px"><i class="fa-solid fa-crown"></i></div><span class="ch ch-p">Фиолет</span></div>
+                    <h4 style="color:#fff;font-size:13px;margin-bottom:4px">Коллекционер</h4>
+                    <p style="color:#7a8194;font-size:11px;line-height:1.4">10+ активных подписок</p>
+                    <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:11px"><span style="color:#f59e0b"><i class="fa-solid fa-coins"></i> 500</span><span style="color:#7a8194">2 840 ✓</span></div>
+                  </div>
+                  <div style="background:#0f1218;border-radius:11px;padding:14px;border:1px solid rgba(245,158,11,.35)">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="width:42px;height:42px;border-radius:10px;background:rgba(245,158,11,.18);display:flex;align-items:center;justify-content:center;color:#f59e0b;font-size:18px"><i class="fa-solid fa-trophy"></i></div><span class="ch ch-y">Золотой</span></div>
+                    <h4 style="color:#fff;font-size:13px;margin-bottom:4px">Легенда</h4>
+                    <p style="color:#7a8194;font-size:11px;line-height:1.4">1 год без отмен</p>
+                    <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:11px"><span style="color:#f59e0b"><i class="fa-solid fa-coins"></i> 2000</span><span style="color:#7a8194">412 ✓</span></div>
+                  </div>
+                  <div style="background:#0f1218;border-radius:11px;padding:14px;border:1px solid rgba(34,197,94,.25)">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="width:42px;height:42px;border-radius:10px;background:rgba(34,197,94,.18);display:flex;align-items:center;justify-content:center;color:#22c55e;font-size:18px"><i class="fa-solid fa-bullseye"></i></div><span class="ch ch-g">Зелёный</span></div>
+                    <h4 style="color:#fff;font-size:13px;margin-bottom:4px">Бюджет на месте</h4>
+                    <p style="color:#7a8194;font-size:11px;line-height:1.4">Установить лимит расходов</p>
+                    <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:11px"><span style="color:#f59e0b"><i class="fa-solid fa-coins"></i> 75</span><span style="color:#7a8194">31 240 ✓</span></div>
+                  </div>
+                  <div style="background:#0f1218;border-radius:11px;padding:14px;border:1px solid rgba(124,92,255,.3)">
+                    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="width:42px;height:42px;border-radius:10px;background:rgba(124,92,255,.18);display:flex;align-items:center;justify-content:center;color:#9d83ff;font-size:18px"><i class="fa-solid fa-handshake"></i></div><span class="ch ch-p">Фиолет</span></div>
+                    <h4 style="color:#fff;font-size:13px;margin-bottom:4px">Амбассадор</h4>
+                    <p style="color:#7a8194;font-size:11px;line-height:1.4">10 успешных рефералов</p>
+                    <div style="display:flex;justify-content:space-between;margin-top:10px;font-size:11px"><span style="color:#f59e0b"><i class="fa-solid fa-coins"></i> 1000</span><span style="color:#7a8194">184 ✓</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <div class="card" style="margin-bottom:16px">
+                  <div class="card-h"><h3>Топ пользователей</h3>
+                    <button class="b b-prim" style="padding:5px 10px;font-size:11px" onclick="openAchModalAll()"><i class="fa-solid fa-plus"></i>Назначить</button>
+                  </div>
+                  <div style="display:flex;flex-direction:column;gap:8px" id="topUsers"></div>
+                </div>
+
+                <div class="card">
+                  <div class="card-h"><h3>Эффект геймификации</h3></div>
+                  <div style="text-align:center;padding:14px 0">
+                    <div style="font-size:32px;font-weight:700;color:#22c55e">+28%</div>
+                    <div style="color:#a8b0c2;font-size:12px;margin-top:4px">Retention 90 дней<br/>у пользователей с бейджами</div>
+                  </div>
+                  <div style="background:#0f1218;border-radius:9px;padding:11px;margin-top:8px">
+                    <div style="display:flex;justify-content:space-between;font-size:11px;color:#a8b0c2;margin-bottom:4px"><span>С достижениями</span><b style="color:#22c55e">82%</b></div>
+                    <div class="progress"><div class="pf" style="width:82%;background:#22c55e"></div></div>
+                  </div>
+                  <div style="background:#0f1218;border-radius:9px;padding:11px;margin-top:8px">
+                    <div style="display:flex;justify-content:space-between;font-size:11px;color:#a8b0c2;margin-bottom:4px"><span>Без достижений</span><b style="color:#7a8194">54%</b></div>
+                    <div class="progress"><div class="pf" style="width:54%;background:#5b6478"></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SLIDE 8: Smart-аналитика ===== -->
+    <div class="slide" style="background:#0b0d12" data-slide="7">
+      <div style="display:none">8 / 8</div>
+      <div class="app">
+        <aside class="sidebar">
+          <div class="logo"><div class="logo-ic"><i class="fa-solid fa-layer-group"></i></div><div class="logo-tx">SubHub<small>Admin Console</small></div></div>
+          <div class="nav-group">Главное</div>
+          <button class="nav-it" onclick="go(0-cur)"><i class="fa-solid fa-gauge-high"></i>Дашборд</button>
+          <button class="nav-it" onclick="go(1-cur)"><i class="fa-solid fa-users"></i>Пользователи</button>
+          <button class="nav-it" onclick="go(2-cur)"><i class="fa-solid fa-rectangle-list"></i>Подписки<span class="badge">12</span></button>
+          <button class="nav-it" onclick="go(3-cur)"><i class="fa-solid fa-chart-pie"></i>Аналитика сервисов</button>
+          <button class="nav-it" onclick="go(4-cur)"><i class="fa-solid fa-coins"></i>Биллинг</button>
+          <div class="nav-group">Рост</div>
+          <button class="nav-it" onclick="go(5-cur)"><i class="fa-solid fa-bullhorn"></i>Маркетинг</button>
+          <button class="nav-it" onclick="go(6-cur)"><i class="fa-solid fa-trophy"></i>Геймификация</button>
+          <button class="nav-it act" onclick="go(7-cur)"><i class="fa-solid fa-brain"></i>Smart-аналитика</button>
+          <div class="nav-group">Система</div>
+          <button class="nav-it"><i class="fa-solid fa-shield-halved"></i>Безопасность</button>
+          <button class="nav-it"><i class="fa-solid fa-gear"></i>Настройки</button>
+        </aside>
+        <div class="main">
+          <header class="topbar">
+            <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input placeholder="Сценарии, тесты, прогнозы..."/></div>
+            <div class="top-act"><button class="top-btn"><i class="fa-solid fa-moon"></i></button><button class="top-btn"><i class="fa-solid fa-bell"></i></button><div class="avatar">АП</div></div>
+          </header>
+          <div class="content">
+            <div class="ph">
+              <div><h1>Smart-аналитика и прогнозы</h1><p>What-if · A/B-тесты · Когорты · ML-модели · Автосценарии</p></div>
+              <div class="ph-act"><button class="b b-sec"><i class="fa-solid fa-flask"></i>A/B-тесты</button><button class="b b-prim"><i class="fa-solid fa-bolt"></i>Smart Action</button></div>
+            </div>
+
+            <div class="tabs">
+              <button class="tab act">What-if моделирование</button>
+              <button class="tab">A/B-тесты</button>
+              <button class="tab">Когортный анализ</button>
+              <button class="tab">Прогнозы (ML)</button>
+              <button class="tab">Автосценарии</button>
+            </div>
+
+            <div class="grid g23">
+              <div class="card">
+                <div class="card-h"><h3><i class="fa-solid fa-sliders" style="color:#9d83ff;margin-right:7px"></i>Параметры сценария</h3>
+                  <button class="b b-gh" style="padding:5px 10px;font-size:11px"><i class="fa-solid fa-bookmark"></i>Сохранить</button>
+                </div>
+
+                <div class="slider-row"><label class="lbl">ARPU (средний чек)</label><input type="range" class="slider-input" min="-30" max="30" value="10"/><span class="slider-val" style="color:#22c55e">+10%</span></div>
+                <div class="slider-row"><label class="lbl">Churn rate</label><input type="range" class="slider-input" min="-3" max="3" step=".1" value="-0.5"/><span class="slider-val" style="color:#22c55e">−0.5 п.п.</span></div>
+                <div class="slider-row"><label class="lbl">CAC</label><input type="range" class="slider-input" min="-30" max="30" value="-15"/><span class="slider-val" style="color:#22c55e">−15%</span></div>
+                <div class="slider-row"><label class="lbl">Конверсия триал→оплата</label><input type="range" class="slider-input" min="-20" max="20" value="5"/><span class="slider-val" style="color:#22c55e">+5%</span></div>
+
+                <div style="height:1px;background:rgba(255,255,255,.06);margin:18px 0"></div>
+
+                <h3 style="color:#fff;font-size:13px;margin-bottom:14px">Прогноз результата</h3>
+                <div class="grid g3" style="gap:12px;margin-bottom:18px">
+                  <div style="background:#0f1218;padding:14px;border-radius:10px;border-left:3px solid #22c55e">
+                    <div class="kpi-l">MRR через 12 мес</div>
+                    <div style="color:#22c55e;font-size:20px;font-weight:700;margin-top:4px">14.8M ₽</div>
+                    <div style="color:#7a8194;font-size:10px;margin-top:2px">базово: 11.2M (+32%)</div>
+                  </div>
+                  <div style="background:#0f1218;padding:14px;border-radius:10px;border-left:3px solid #3aa0ff">
+                    <div class="kpi-l">LTV</div>
+                    <div style="color:#3aa0ff;font-size:20px;font-weight:700;margin-top:4px">12 480 ₽</div>
+                    <div style="color:#7a8194;font-size:10px;margin-top:2px">базово: 8 240 (+51%)</div>
+                  </div>
+                  <div style="background:#0f1218;padding:14px;border-radius:10px;border-left:3px solid #f59e0b">
+                    <div class="kpi-l">ROMI</div>
+                    <div style="color:#f59e0b;font-size:20px;font-weight:700;margin-top:4px">420%</div>
+                    <div style="color:#7a8194;font-size:10px;margin-top:2px">базово: 280%</div>
+                  </div>
+                </div>
+
+                <div class="lchart" style="height:160px">
+                  <svg viewBox="0 0 600 160" preserveAspectRatio="none">
+                    <g stroke="rgba(255,255,255,.04)"><line x1="0" y1="40" x2="600" y2="40"/><line x1="0" y1="80" x2="600" y2="80"/><line x1="0" y1="120" x2="600" y2="120"/></g>
+                    <path d="M0,130 L60,118 L120,108 L180,95 L240,85 L300,72 L360,62 L420,50 L480,40 L540,28 L600,20" fill="none" stroke="#22c55e" stroke-width="2.5"/>
+                    <path d="M0,130 L60,124 L120,118 L180,112 L240,106 L300,100 L360,94 L420,88 L480,82 L540,76 L600,70" fill="none" stroke="#5b6478" stroke-width="2" stroke-dasharray="4 4"/>
+                  </svg>
+                </div>
+                <div class="legend"><div class="lg"><span class="lg-d" style="background:#22c55e"></span>С изменениями</div><div class="lg"><span class="lg-d" style="background:#5b6478"></span>Базовый сценарий</div></div>
+              </div>
+
+              <div>
+                <div class="card" style="margin-bottom:16px">
+                  <div class="card-h"><h3><i class="fa-solid fa-flask" style="color:#3aa0ff;margin-right:7px"></i>Активные A/B-тесты</h3></div>
+                  <div style="display:flex;flex-direction:column;gap:10px">
+                    <div style="background:#0f1218;padding:12px;border-radius:9px">
+                      <div style="display:flex;justify-content:space-between;margin-bottom:6px"><b style="color:#fff;font-size:13px">Цена Pro: 599 vs 699</b><span class="ch ch-g">p=0.03</span></div>
+                      <div style="color:#7a8194;font-size:11px;margin-bottom:8px">8 дней · 4 280 пользователей</div>
+                      <div style="display:flex;gap:8px"><div style="flex:1;background:rgba(124,92,255,.15);padding:7px;border-radius:6px;text-align:center"><div style="color:#9d83ff;font-size:11px;font-weight:600">A: 599</div><div style="color:#fff;font-size:14px;font-weight:700">12.4%</div></div>
+                      <div style="flex:1;background:rgba(34,197,94,.15);padding:7px;border-radius:6px;text-align:center;border:1px solid rgba(34,197,94,.4)"><div style="color:#22c55e;font-size:11px;font-weight:600">B: 699 ✓</div><div style="color:#fff;font-size:14px;font-weight:700">15.8%</div></div></div>
+                    </div>
+                    <div style="background:#0f1218;padding:12px;border-radius:9px">
+                      <div style="display:flex;justify-content:space-between;margin-bottom:6px"><b style="color:#fff;font-size:13px">Триал: 7 vs 14 дней</b><span class="ch ch-y">идёт</span></div>
+                      <div style="color:#7a8194;font-size:11px;margin-bottom:8px">3 дня · 1 240 пользователей</div>
+                      <div class="progress"><div class="pf" style="width:35%"></div></div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="card">
+                  <div class="card-h"><h3><i class="fa-solid fa-bolt" style="color:#f59e0b;margin-right:7px"></i>Smart Actions</h3><div class="toggle on"></div></div>
+                  <div class="step">
+                    <div class="step-n">1</div>
+                    <div><h4>Не заходил 14 дней → email</h4><p>Сработало 412 раз · возврат 28%</p></div>
+                  </div>
+                  <div class="step" style="border-left-color:#f59e0b">
+                    <div class="step-n" style="background:rgba(245,158,11,.2);color:#f59e0b">2</div>
+                    <div><h4>Просрочка → ретрай 3 дня</h4><p>Сработало 124 раза · восстановлено 68%</p></div>
+                  </div>
+                  <div class="step" style="border-left-color:#22c55e">
+                    <div class="step-n" style="background:rgba(34,197,94,.2);color:#22c55e">3</div>
+                    <div><h4>Экономия 5000₽ → +100 баллов</h4><p>Сработало 2 840 раз · +18% retention</p></div>
+                  </div>
+                  <button class="b b-prim" style="width:100%;justify-content:center;margin-top:10px"><i class="fa-solid fa-plus"></i>Создать сценарий</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <!-- END EDITABLE: Slides -->
+
+  <!-- Drawer для деталей пользователя -->
+  <div class="dr-overlay" id="drOverlay" onclick="closeDrawer()"></div>
+  <aside class="dr" id="userDrawer">
+    <div class="dr-h">
+      <h3 id="drTitle">Профиль пользователя</h3>
+      <button class="x" onclick="closeDrawer()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="dr-b" id="drBody"></div>
+  </aside>
+
+  <!-- Модалка редактирования тарифа -->
+  <div class="ed-overlay" id="planModal" onclick="if(event.target===this)closePlanModal()">
+    <div class="ed-modal">
+      <div class="ed-h">
+        <h3><i class="fa-solid fa-tag" style="color:#9d83ff;margin-right:8px"></i>Редактировать тариф</h3>
+        <button class="x" onclick="closePlanModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="ed-b">
+        <div id="planUser" style="margin-bottom:16px;padding:12px;background:#0f1218;border-radius:9px;color:#fff;font-size:13px"></div>
+        <div class="field">
+          <label class="lbl">Тариф</label>
+          <select class="sel" id="planSelect">
+            <option value="Базовый">Базовый — 199 ₽/мес</option>
+            <option value="Pro">Pro — 599 ₽/мес</option>
+            <option value="Pro+Плюс">Pro+Плюс — 1 499 ₽/мес</option>
+            <option value="Бесплатный">Бесплатный</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="lbl">Статус</label>
+          <select class="sel" id="planStatus">
+            <option>Активен</option><option>Триал</option><option>Просрочка</option><option>Заблокирован</option>
+          </select>
+        </div>
+        <div class="field">
+          <label class="lbl">Дата следующего списания</label>
+          <input type="date" class="input" id="planNext"/>
+        </div>
+        <div class="field">
+          <label style="display:flex;align-items:center;gap:8px;cursor:pointer;color:#a8b0c2;font-size:12px">
+            <input type="checkbox" id="planNotify" checked style="accent-color:#7c5cff"/>
+            Уведомить пользователя об изменении
+          </label>
+        </div>
+      </div>
+      <div class="ed-f">
+        <button class="b b-gh" onclick="closePlanModal()">Отмена</button>
+        <button class="b b-prim" onclick="savePlan()"><i class="fa-solid fa-check"></i>Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка достижений -->
+  <div class="ed-overlay" id="achModal" onclick="if(event.target===this)closeAchModal()">
+    <div class="ed-modal" style="max-width:620px">
+      <div class="ed-h">
+        <h3><i class="fa-solid fa-trophy" style="color:#f59e0b;margin-right:8px"></i>Управление достижениями</h3>
+        <button class="x" onclick="closeAchModal()"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="ed-b">
+        <div class="field">
+          <label class="lbl">Пользователь</label>
+          <select class="sel" id="achUser"></select>
+        </div>
+        <div class="field">
+          <label class="lbl">Текущие достижения</label>
+          <div id="achCurrent" class="badge-list"></div>
+        </div>
+        <div class="field">
+          <label class="lbl">Назначить новые достижения</label>
+          <div class="ach-pick" id="achPick"></div>
+        </div>
+        <div class="field">
+          <label class="lbl">Корректировка баллов</label>
+          <div style="display:flex;gap:8px">
+            <input type="number" class="input" id="achPoints" placeholder="0" style="flex:1"/>
+            <select class="sel" id="achPointsOp" style="flex:0 0 130px">
+              <option value="add">Начислить</option>
+              <option value="sub">Списать</option>
+              <option value="set">Установить</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl">Комментарий (виден только админам)</label>
+          <textarea class="tarea" rows="2" id="achComment" placeholder="Например: компенсация за технический сбой"></textarea>
+        </div>
+      </div>
+      <div class="ed-f">
+        <button class="b b-gh" onclick="closeAchModal()">Отмена</button>
+        <button class="b b-prim" onclick="saveAch()"><i class="fa-solid fa-check"></i>Применить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROTECTED: Navigation Bar -->
+  <div class="bar">
+    <button id="btnPrev" onclick="prevSlide()" disabled title="Previous" class="btn"><i class="fa-solid fa-backward"></i></button>
+    <button id="btnSpace" onclick="nextSlide()" title="Space" class="btn" style="padding:6px 20px"><i class="fa-solid fa-play" style="font-size:11px"></i></button>
+    <button id="btnNext" onclick="nextSlide()" title="Next" class="btn"><i class="fa-solid fa-forward"></i></button>
+    <span class="counter" id="slideCounter">1 / 8</span>
+    <button id="btnFullscreen" onclick="toggleFullscreen()" title="Fullscreen (F)" class="btn"><i class="fa-solid fa-expand"></i></button>
+    <div style="position:relative" id="exportWrapper">
+      <button onclick="toggleExportMenu()" title="Export" class="btn"><i class="fa-solid fa-download"></i></button>
+      <div class="xmenu" id="exportMenu">
+        <div style="padding:6px 12px;font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.1em;font-weight:600">Скачать как</div>
+        <button class="xi" onclick="exportPPTX()"><i class="fa-solid fa-file-powerpoint" style="color:#d04423"></i>PowerPoint<span class="ext">.pptx</span></button>
+        <button class="xi" onclick="exportPDF()"><i class="fa-solid fa-file-pdf" style="color:#e44"></i>PDF<span class="ext">.pdf</span></button>
+        <button class="xi" onclick="exportImages()"><i class="fa-solid fa-image" style="color:#8b5cf6"></i>Изображения<span class="ext">.png</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PROTECTED: Toast + Modal -->
+  <div class="toast" id="toast"></div>
+  <div class="modal-overlay" id="pptxModal" onclick="if(event.target===this)closePptxModal()">
+    <div class="modal">
+      <h3><i class="fa-solid fa-file-powerpoint" style="color:#d04423;margin-right:8px"></i>Экспорт в PPTX</h3>
+      <p>Для генерации pptx попросите нейросеть реализовать экспорт в pptx. Презентации с таким экспортом весят больше и стоят дороже. Используйте модель Max, бюджетные модели допускают ошибки.</p>
+      <button class="modal-btn primary" onclick="closePptxModal()">Понятно</button>
+    </div>
+  </div>
+
+  <!-- PROTECTED: Navigation + Export Scripts — DO NOT MODIFY -->
+  <script>
+    let cur=0; const total=8;
+    const sl=document.querySelectorAll(".slide");
+    const $=id=>document.getElementById(id);
+    const bPrev=$("btnPrev"),bNext=$("btnNext"),bSpace=$("btnSpace"),bFs=$("btnFullscreen");
+    const counter=$("slideCounter"),prog=$("progressFill");
+
+    function upd(){
+      sl.forEach((s,i)=>{s.classList.remove("active","prev");if(i===cur)s.classList.add("active");else if(i<cur)s.classList.add("prev");});
+      bPrev.disabled=cur===0;bNext.disabled=bSpace.disabled=cur===total-1;
+      counter.textContent=cur+1+" / "+total;prog.style.width=((cur+1)/total)*100+"%";
+    }
+    function go(d){const n=cur+d;if(n>=0&&n<total){cur=n;upd();}}
+    function nextSlide(){go(1);}
+    function prevSlide(){go(-1);}
+    function toggleFullscreen(){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});}
+    function toggleExportMenu(){xMenu.classList.toggle("open");}
+
+    document.addEventListener("fullscreenchange",()=>{bFs.style.opacity=document.fullscreenElement?"0.6":"1";});
+    document.addEventListener("click",e=>{if(!xWrap.contains(e.target))xMenu.classList.remove("open");});
+    document.addEventListener("keydown",e=>{
+      const m={ArrowRight:1,PageDown:1," ":1,ArrowLeft:-1,PageUp:-1};
+      if(m[e.key]!==undefined){e.preventDefault();go(m[e.key]);}
+      else if(e.key==="Home"){e.preventDefault();cur=0;upd();}
+      else if(e.key==="End"){e.preventDefault();cur=total-1;upd();}
+      else if(e.key==="f"||e.key==="F"){e.preventDefault();toggleFullscreen();}
+    });
+
+    const xMenu=$("exportMenu"),xWrap=$("exportWrapper");
+    upd();
+
+    // Генерация тепловой карты регионов
+    (function(){
+      const hm=document.getElementById('heatmap');
+      if(!hm)return;
+      const cells=72;
+      for(let i=0;i<cells;i++){
+        const v=Math.random();
+        const op=0.08+v*0.85;
+        const c=document.createElement('div');
+        c.className='hcell';
+        c.style.background='rgba(124,92,255,'+op.toFixed(2)+')';
+        c.title='Регион '+(i+1)+' · '+(Math.round(v*5000))+' польз.';
+        hm.appendChild(c);
+      }
+    })();
+
+    // Реакция слайдеров what-if
+    document.querySelectorAll('.slider-input').forEach(s=>{
+      s.addEventListener('input',e=>{
+        const v=e.target.value;
+        const out=e.target.parentElement.querySelector('.slider-val');
+        if(out){
+          const sign=v>0?'+':'';
+          out.textContent=sign+v+(out.textContent.includes('п.п.')?' п.п.':'%');
+          out.style.color=v>0?'#22c55e':v<0?'#ef4444':'#a8b0c2';
+        }
+      });
+    });
+
+    // Переключение табов внутри слайдов
+    document.querySelectorAll('.tabs').forEach(g=>{
+      g.querySelectorAll('.tab').forEach(t=>{
+        t.addEventListener('click',()=>{
+          g.querySelectorAll('.tab').forEach(x=>x.classList.remove('act'));
+          t.classList.add('act');
+        });
+      });
+    });
+
+    // Toggle переключатели
+    document.querySelectorAll('.toggle').forEach(t=>{
+      t.addEventListener('click',()=>t.classList.toggle('on'));
+    });
+
+    // Filter chips (внутри одного блока filters)
+    document.querySelectorAll('.filters').forEach(g=>{
+      g.querySelectorAll('.fchip').forEach(c=>{
+        c.addEventListener('click',()=>{
+          if(c.querySelector('.fa-plus'))return;
+          g.querySelectorAll('.fchip').forEach(x=>x.classList.remove('act'));
+          c.classList.add('act');
+        });
+      });
+    });
+
+    function showToast(msg,icon="fa-circle-check"){const t=$("toast");t.innerHTML='<i class="fa-solid '+icon+'" style="color:#4ade80"></i> '+msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),3000);}
+    function downloadBlob(b,name){const u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(()=>URL.revokeObjectURL(u),1000);}
+
+    async function captureSlides(){
+      const saved=cur,out=[];
+      for(let i=0;i<total;i++){
+        sl.forEach((s,j)=>{s.style.transition="none";s.classList.remove("active","prev");if(j===i)s.classList.add("active");else if(j<i)s.classList.add("prev");});
+        void sl[i].offsetHeight;await new Promise(r=>setTimeout(r,150));
+        const cv=await html2canvas(sl[i],{scale:2,useCORS:true,backgroundColor:null});
+        out.push(cv);
+      }
+      sl.forEach(s=>s.style.transition="");cur=saved;upd();
+      return out;
+    }
+
+    function exportPPTX(){xMenu.classList.remove("open");$("pptxModal").classList.add("open");}
+    function closePptxModal(){$("pptxModal").classList.remove("open");}
+
+    async function exportPDF(){
+      xMenu.classList.remove("open");showToast("Подготовка PDF...","fa-spinner fa-spin");
+      try{
+        const caps=await captureSlides();
+        const fr=document.createElement("iframe");fr.style.cssText="position:fixed;left:-9999px;top:0;width:0;height:0;border:none;";document.body.appendChild(fr);
+        let h='<!DOCTYPE html><html><head><title>PDF</title><style>@page{size:landscape;margin:0}*{margin:0;padding:0}.p{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;page-break-after:always;background:#fff}.p:last-child{page-break-after:auto}.p img{max-width:100%;max-height:100%}</style></head><body>';
+        for(const c of caps)h+='<div class="p"><img src="'+c.toDataURL("image/jpeg",.92)+'"></div>';
+        h+="</body></html>";fr.contentDocument.open();fr.contentDocument.write(h);fr.contentDocument.close();
+        await new Promise(r=>setTimeout(r,500));fr.contentWindow.print();
+        setTimeout(()=>document.body.removeChild(fr),10000);showToast("Выберите «Сохранить как PDF»","fa-circle-info");
+      }catch(e){showToast("Ошибка: "+e.message,"fa-circle-xmark");}
+    }
+
+    async function exportImages(){
+      xMenu.classList.remove("open");showToast("Генерация изображений...","fa-spinner fa-spin");
+      try{const caps=await captureSlides();for(let i=0;i<caps.length;i++){const b=await new Promise(r=>caps[i].toBlob(r,"image/png"));downloadBlob(b,"slide-"+(i+1)+".png");await new Promise(r=>setTimeout(r,300));}showToast(caps.length+" изображений скачано!");
+      }catch(e){showToast("Ошибка: "+e.message,"fa-circle-xmark");}
+    }
+
+    /* ========= APP STATE & LOGIC ========= */
+    function uid(n){return "U-"+String(n).padStart(5,"0");}
+    const USERS=[
+      {id:1,uid:uid(1),ini:"АИ",grad:"linear-gradient(135deg,#7c5cff,#3aa0ff)",plan:"Pro",status:"Активен",ltv:14280,subs:7,region:"Москва",risk:"Низкий",reg:"12.03.2024",age:"35–44",gender:"Мужской",points:12540,achievements:["Первые шаги","Экономный","Бюджет на месте"],pay:"•• 4242",nextBill:"15.12.2025",internalPrice:599,external:[{sid:"S-48201",svc:"Spotify Family",icon:"fa-brands fa-spotify",color:"#1ed760",cat:"Музыка",price:299,next:"20.11.2025",pay:"•• 4242",status:"Активна"},{sid:"S-48142",svc:"iCloud+ 2TB",icon:"fa-solid fa-cloud",color:"#3aa0ff",cat:"Работа",price:749,next:"22.11.2025",pay:"•• 4242",status:"Активна"},{sid:"S-49012",svc:"YouTube Premium",icon:"fa-brands fa-youtube",color:"#ff0000",cat:"Развлечения",price:199,next:"28.11.2025",pay:"•• 4242",status:"Активна"}]},
+      {id:2,uid:uid(2),ini:"МС",grad:"linear-gradient(135deg,#f59e0b,#ef4444)",plan:"Базовый",status:"Триал",ltv:0,subs:3,region:"СПб",risk:"Средний",reg:"08.11.2025",age:"25–34",gender:"Женский",points:240,achievements:["Первые шаги"],pay:"•• 5544",nextBill:"22.11.2025",internalPrice:199,external:[{sid:"S-48121",svc:"Я.Музыка",icon:"fa-solid fa-music",color:"#ff5500",cat:"Музыка",price:169,next:"16.11.2025",pay:"•• 5544",status:"Триал"}]},
+      {id:3,uid:uid(3),ini:"ДК",grad:"linear-gradient(135deg,#22c55e,#3aa0ff)",plan:"Pro+Плюс",status:"Активен",ltv:28940,subs:12,region:"Казань",risk:"Низкий",reg:"22.06.2023",age:"35–44",gender:"Мужской",points:14280,achievements:["Первые шаги","Экономный","Коллекционер","Легенда","Бюджет на месте","Амбассадор"],pay:"Crypto",nextBill:"02.12.2025",internalPrice:1499,external:[{sid:"S-48198",svc:"Netflix Premium",icon:"fa-solid fa-film",color:"#e50914",cat:"Развлечения",price:799,next:"18.11.2025",pay:"Crypto",status:"Активна"},{sid:"S-48199",svc:"Spotify Premium",icon:"fa-brands fa-spotify",color:"#1ed760",cat:"Музыка",price:199,next:"19.11.2025",pay:"Crypto",status:"Активна"},{sid:"S-48200",svc:"iCloud+ 2TB",icon:"fa-solid fa-cloud",color:"#3aa0ff",cat:"Работа",price:749,next:"21.11.2025",pay:"Crypto",status:"Активна"}]},
+      {id:4,uid:uid(4),ini:"ЕП",grad:"linear-gradient(135deg,#ef4444,#7c5cff)",plan:"Базовый",status:"Просрочка",ltv:4590,subs:5,region:"Новосибирск",risk:"Высокий",reg:"15.01.2024",age:"25–34",gender:"Женский",points:1840,achievements:["Первые шаги","Экономный"],pay:"•• 7821",nextBill:"Просрочка 5 дн",internalPrice:199,external:[{sid:"S-48155",svc:"YouTube Premium",icon:"fa-brands fa-youtube",color:"#ff0000",cat:"Развлечения",price:199,next:"Просрочка 5 дн",pay:"•• 7821",status:"Просрочка"}]},
+      {id:5,uid:uid(5),ini:"ИВ",grad:"linear-gradient(135deg,#3aa0ff,#9d83ff)",plan:"Pro",status:"Активен",ltv:9870,subs:4,region:"Екатеринбург",risk:"Низкий",reg:"02.08.2024",age:"45+",gender:"Мужской",points:9240,achievements:["Первые шаги","Экономный","Бюджет на месте"],pay:"•• 0094",nextBill:"05.12.2025",internalPrice:599,external:[{sid:"S-48142",svc:"iCloud+ 2TB",icon:"fa-solid fa-cloud",color:"#3aa0ff",cat:"Работа",price:749,next:"22.11.2025",pay:"•• 0094",status:"Активна"},{sid:"S-49101",svc:"ЛитРес",icon:"fa-solid fa-book",color:"#9d83ff",cat:"Чтение",price:349,next:"24.11.2025",pay:"•• 0094",status:"Активна"}]},
+      {id:6,uid:uid(6),ini:"ОФ",grad:"linear-gradient(135deg,#f59e0b,#22c55e)",plan:"Бесплатный",status:"Заблокирован",ltv:1290,subs:0,region:"Краснодар",risk:"—",reg:"14.05.2024",age:"45+",gender:"Женский",points:8120,achievements:["Первые шаги","Бюджет на месте"],pay:"•• 8800",nextBill:"—",internalPrice:0,external:[]},
+      {id:7,uid:uid(7),ini:"НМ",grad:"linear-gradient(135deg,#7c5cff,#22c55e)",plan:"Pro",status:"Активен",ltv:18450,subs:9,region:"Москва",risk:"Средний",reg:"30.10.2023",age:"25–34",gender:"Мужской",points:10920,achievements:["Первые шаги","Экономный","Коллекционер"],pay:"•• 1133",nextBill:"08.12.2025",internalPrice:599,external:[{sid:"S-48098",svc:"FitnessApp Pro",icon:"fa-solid fa-dumbbell",color:"#22c55e",cat:"Фитнес",price:499,next:"25.11.2025",pay:"•• 1133",status:"Активна"},{sid:"S-49202",svc:"Spotify Premium",icon:"fa-brands fa-spotify",color:"#1ed760",cat:"Музыка",price:199,next:"22.11.2025",pay:"•• 1133",status:"Активна"}]},
+      {id:8,uid:uid(8),ini:"АС",grad:"linear-gradient(135deg,#9d83ff,#22c55e)",plan:"Pro",status:"Активен",ltv:7240,subs:6,region:"Москва",risk:"Низкий",reg:"10.09.2024",age:"18–24",gender:"Женский",points:4120,achievements:["Первые шаги","Экономный"],pay:"•• 9012",nextBill:"12.12.2025",internalPrice:599,external:[{sid:"S-50010",svc:"Я.Музыка",icon:"fa-solid fa-music",color:"#ff5500",cat:"Музыка",price:169,next:"18.11.2025",pay:"•• 9012",status:"Активна"},{sid:"S-50011",svc:"Netflix Standard",icon:"fa-solid fa-film",color:"#e50914",cat:"Развлечения",price:599,next:"20.11.2025",pay:"•• 9012",status:"Активна"}]},
+    ];
+    const ACHIEVEMENTS=[
+      {name:"Первые шаги",ic:"fa-seedling",col:"#22c55e",pts:50},
+      {name:"Экономный",ic:"fa-piggy-bank",col:"#3aa0ff",pts:150},
+      {name:"Коллекционер",ic:"fa-crown",col:"#9d83ff",pts:500},
+      {name:"Легенда",ic:"fa-trophy",col:"#f59e0b",pts:2000},
+      {name:"Бюджет на месте",ic:"fa-bullseye",col:"#22c55e",pts:75},
+      {name:"Амбассадор",ic:"fa-handshake",col:"#9d83ff",pts:1000},
+    ];
+
+    /* ----- SLIDE 1: Новые пользователи (день / неделя) ----- */
+    const NU={day:{values:[280,310,295,340,360,380,402,395,420,438,412,445,468,412],labels:["1","3","5","7","9","11","13","сегодня"],delta:"+8.2%",cmp:"vs вчера",total:412},
+              week:{values:[1820,1950,2120,2280,2410,2540,2680,2780,2890,3020,3150,3240,3380,3412],labels:["W37","W39","W41","W43","W45","W46","W47","эта"],delta:"+5.4%",cmp:"vs пред. неделя",total:3412}};
+    function renderNU(p){
+      const d=NU[p],el=$("newUsersChart");if(!el)return;
+      const max=Math.max(...d.values),min=Math.min(...d.values),rng=max-min||1;
+      const pts=d.values.map((v,i)=>{const x=i*(600/(d.values.length-1));const y=110-((v-min)/rng)*85-10;return x+","+y}).join(" L");
+      el.innerHTML='<defs><linearGradient id="gnu" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#3aa0ff" stop-opacity=".4"/><stop offset="1" stop-color="#3aa0ff" stop-opacity="0"/></linearGradient></defs>'+
+        '<g stroke="rgba(255,255,255,.04)"><line x1="0" y1="30" x2="600" y2="30"/><line x1="0" y1="65" x2="600" y2="65"/><line x1="0" y1="100" x2="600" y2="100"/></g>'+
+        '<path d="M0,'+(110-((d.values[0]-min)/rng)*85-10)+' L'+pts+' L600,120 L0,120 Z" fill="url(#gnu)"/>'+
+        '<path d="M0,'+(110-((d.values[0]-min)/rng)*85-10)+' L'+pts+'" fill="none" stroke="#3aa0ff" stroke-width="2.5"/>';
+      $("newUsersValue").textContent=d.total.toLocaleString("ru");
+      $("newUsersDelta").innerHTML='<i class="fa-solid fa-arrow-trend-up"></i>'+d.delta+'<span class="sp">'+d.cmp+'</span>';
+      $("newUsersLabels").innerHTML=d.labels.map(l=>"<span>"+l+"</span>").join("");
+    }
+    document.querySelectorAll("#newUsersSeg button").forEach(b=>{
+      b.addEventListener("click",()=>{document.querySelectorAll("#newUsersSeg button").forEach(x=>x.classList.remove("act"));b.classList.add("act");renderNU(b.dataset.period);});
+    });
+    renderNU("day");
+
+    /* ----- SLIDE 2: Пользователи + фильтры ----- */
+    const F={status:"",region:"",age:"",gender:""};
+    function planChip(p){const m={"Pro":"ch-p","Pro+Плюс":"ch-p","Базовый":"ch-b","Бесплатный":"ch-s"};return '<span class="ch '+(m[p]||"ch-s")+'">'+p+"</span>";}
+    function statusChip(s){const m={"Активен":"ch-g","Триал":"ch-y","Просрочка":"ch-r","Заблокирован":"ch-s"};return '<span class="ch '+(m[s]||"ch-s")+'">'+s+"</span>";}
+    function riskChip(r){const m={"Низкий":"ch-g","Средний":"ch-y","Высокий":"ch-r"};return r==="—"?"—":'<span class="ch '+(m[r]||"ch-s")+'">'+r+"</span>";}
+    function renderUsers(){
+      const tb=$("usersTbody");if(!tb)return;
+      const rows=USERS.filter(u=>{
+        if(F.status==="risk"&&u.risk!=="Высокий")return false;
+        if(F.status&&F.status!=="risk"&&!(u.plan===F.status||u.status===F.status))return false;
+        if(F.region&&u.region!==F.region)return false;
+        if(F.age&&u.age!==F.age)return false;
+        if(F.gender&&u.gender!==F.gender)return false;
+        return true;
+      });
+      tb.innerHTML=rows.map(u=>(
+        '<tr style="cursor:pointer" onclick="openUserDrawer('+u.id+')">'+
+        '<td onclick="event.stopPropagation()"><input type="checkbox" style="accent-color:#7c5cff"/></td>'+
+        '<td style="font-family:monospace;color:#9d83ff;font-weight:600">'+u.uid+'</td>'+
+        '<td><div class="ucell"><div class="uav" style="background:'+u.grad+'">'+u.ini+'</div><div><div class="uname" style="color:#a8b0c2;font-size:12px">анонимизировано</div><div class="uem"><i class="fa-solid fa-shield-halved" style="margin-right:4px;color:#22c55e"></i>PII скрыт</div></div></div></td>'+
+        '<td>'+planChip(u.plan)+' '+statusChip(u.status)+'</td>'+
+        '<td style="color:#a8b0c2">'+u.age+'</td>'+
+        '<td style="color:#a8b0c2">'+u.gender+'</td>'+
+        '<td>'+u.ltv.toLocaleString("ru")+' ₽</td>'+
+        '<td>'+u.region+'</td>'+
+        '<td>'+riskChip(u.risk)+'</td>'+
+        '<td>'+u.reg+'</td>'+
+        '<td onclick="event.stopPropagation()"><button class="b b-gh" style="padding:5px 9px;font-size:11px" onclick="openPlanModal('+u.id+')"><i class="fa-solid fa-pen-to-square"></i></button></td>'+
+        '</tr>'
+      )).join("")||'<tr><td colspan="11" style="text-align:center;padding:32px;color:#5b6478"><i class="fa-solid fa-magnifying-glass" style="margin-right:8px"></i>Ничего не найдено</td></tr>';
+      $("usersCount").textContent="Показано "+rows.length+" из "+USERS.length;
+    }
+    document.querySelectorAll(".filters .fchip").forEach(c=>{
+      c.addEventListener("click",()=>{
+        if(c.dataset.status===undefined)return;
+        document.querySelectorAll(".filters .fchip").forEach(x=>x.classList.remove("act"));
+        c.classList.add("act");F.status=c.dataset.status;renderUsers();
+      });
+    });
+    ["fltRegion","fltAge","fltGender"].forEach(id=>{
+      const e=$(id);if(e)e.addEventListener("change",()=>{F.region=$("fltRegion").value;F.age=$("fltAge").value;F.gender=$("fltGender").value;renderUsers();});
+    });
+    function resetFilters(){F.status="";F.region="";F.age="";F.gender="";["fltRegion","fltAge","fltGender"].forEach(id=>$(id).value="");document.querySelectorAll(".filters .fchip").forEach((x,i)=>x.classList.toggle("act",i===0));renderUsers();}
+    renderUsers();
+
+    /* ----- DRAWER (детали пользователя) ----- */
+    function openUserDrawer(id){
+      const u=USERS.find(x=>x.id===id);if(!u)return;
+      $("drTitle").textContent="Пользователь "+u.uid;
+      $("drBody").innerHTML=
+        '<div style="display:flex;gap:14px;align-items:center;margin-bottom:22px">'+
+        '<div class="uav" style="background:'+u.grad+';width:60px;height:60px;font-size:18px">'+u.ini+'</div>'+
+        '<div><div style="color:#fff;font-size:18px;font-weight:600;font-family:monospace">'+u.uid+'</div>'+
+        '<div style="color:#7a8194;font-size:12px"><i class="fa-solid fa-shield-halved" style="color:#22c55e;margin-right:5px"></i>PII скрыт (GDPR)</div>'+
+        '<div style="margin-top:6px">'+planChip(u.plan)+' '+statusChip(u.status)+'</div></div></div>'+
+
+        '<div style="display:flex;gap:8px;margin-bottom:22px">'+
+        '<button class="b b-prim" onclick="openPlanModal('+u.id+')" style="flex:1"><i class="fa-solid fa-tag"></i>Изменить тариф</button>'+
+        '<button class="b b-sec" onclick="openAchModal('+u.id+')" style="flex:1"><i class="fa-solid fa-trophy"></i>Достижения</button>'+
+        '</div>'+
+
+        '<div class="dr-section"><h4>Профиль</h4>'+
+        '<div class="info-row"><span>Возраст</span><span>'+u.age+'</span></div>'+
+        '<div class="info-row"><span>Пол</span><span>'+u.gender+'</span></div>'+
+        '<div class="info-row"><span>Регион</span><span>'+u.region+'</span></div>'+
+        '<div class="info-row"><span>Регистрация</span><span>'+u.reg+'</span></div></div>'+
+
+        '<div class="dr-section"><h4>Финансы</h4>'+
+        '<div class="info-row"><span>LTV</span><span>'+u.ltv.toLocaleString("ru")+' ₽</span></div>'+
+        '<div class="info-row"><span>Активных подписок</span><span>'+u.subs+'</span></div>'+
+        '<div class="info-row"><span>Риск оттока</span><span>'+riskChip(u.risk)+'</span></div></div>'+
+
+        '<div class="dr-section"><h4>Геймификация</h4>'+
+        '<div class="info-row"><span>Баллов</span><span style="color:#f59e0b"><i class="fa-solid fa-coins"></i> '+u.points.toLocaleString("ru")+'</span></div>'+
+        '<div class="info-row"><span>Достижений</span><span>'+u.achievements.length+'</span></div>'+
+        '<div class="badge-list">'+u.achievements.map(n=>{const a=ACHIEVEMENTS.find(x=>x.name===n);return '<span class="badge-item"><i class="fa-solid '+(a?a.ic:"fa-medal")+'" style="color:'+(a?a.col:"#9d83ff")+'"></i>'+n+'</span>';}).join("")+'</div></div>'+
+
+        '<div class="dr-section"><h4>Активность</h4>'+
+        '<div style="background:#11141c;padding:14px;border-radius:9px;font-size:12px;color:#a8b0c2;line-height:1.6">'+
+        '<i class="fa-solid fa-circle" style="color:#22c55e;font-size:6px;margin-right:6px"></i>Последний вход: 2 часа назад<br/>'+
+        '<i class="fa-solid fa-circle" style="color:#3aa0ff;font-size:6px;margin-right:6px"></i>Последний платёж: 12.11.2025<br/>'+
+        '<i class="fa-solid fa-circle" style="color:#f59e0b;font-size:6px;margin-right:6px"></i>NPS: 9/10</div></div>';
+      $("drOverlay").classList.add("open");$("userDrawer").classList.add("open");
+    }
+    function closeDrawer(){$("drOverlay").classList.remove("open");$("userDrawer").classList.remove("open");}
+
+    /* ----- Модалка тарифа ----- */
+    let curEditId=null;
+    function openPlanModal(id){
+      const u=USERS.find(x=>x.id===id);if(!u)return;curEditId=id;
+      $("planUser").innerHTML='<div class="ucell"><div class="uav" style="background:'+u.grad+'">'+u.ini+'</div><div><div class="uname" style="font-family:monospace">'+u.uid+'</div><div class="uem"><i class="fa-solid fa-shield-halved" style="color:#22c55e;margin-right:4px"></i>PII скрыт</div></div></div>';
+      $("planSelect").value=u.plan;$("planStatus").value=u.status;
+      $("planNext").value="2025-12-15";
+      $("planModal").classList.add("open");
+    }
+    function closePlanModal(){$("planModal").classList.remove("open");curEditId=null;}
+    function savePlan(){
+      const u=USERS.find(x=>x.id===curEditId);if(!u){closePlanModal();return;}
+      u.plan=$("planSelect").value;u.status=$("planStatus").value;
+      closePlanModal();renderUsers();renderTopUsers();renderInternalSubs();
+      if($("userDrawer").classList.contains("open"))openUserDrawer(u.id);
+      showToast("Тариф «"+u.plan+"» сохранён для "+u.uid,"fa-circle-check");
+    }
+
+    /* ----- Модалка достижений ----- */
+    let curAchId=null;
+    function openAchModalAll(){openAchModal(USERS[0].id);}
+    function openAchModal(id){
+      curAchId=id;
+      const sel=$("achUser");sel.innerHTML=USERS.map(u=>'<option value="'+u.id+'"'+(u.id===id?" selected":"")+'>'+u.uid+" — "+u.points+" баллов · "+u.plan+"</option>").join("");
+      sel.onchange=()=>{curAchId=+sel.value;renderAchModal();};
+      renderAchModal();$("achModal").classList.add("open");
+    }
+    function renderAchModal(){
+      const u=USERS.find(x=>x.id===curAchId);if(!u)return;
+      $("achCurrent").innerHTML=u.achievements.length?u.achievements.map(n=>{const a=ACHIEVEMENTS.find(x=>x.name===n);return '<span class="badge-item"><i class="fa-solid '+(a?a.ic:"fa-medal")+'" style="color:'+(a?a.col:"#9d83ff")+'"></i>'+n+' <button onclick="removeAch(\''+n+'\')" title="Снять"><i class="fa-solid fa-xmark"></i></button></span>';}).join(""):'<span style="color:#5b6478;font-size:12px">Нет достижений</span>';
+      $("achPick").innerHTML=ACHIEVEMENTS.filter(a=>!u.achievements.includes(a.name)).map(a=>'<label><input type="checkbox" value="'+a.name+'"/><div class="ic" style="background:'+a.col+'22;color:'+a.col+'"><i class="fa-solid '+a.ic+'"></i></div><div><div class="nm">'+a.name+'</div><div class="pt"><i class="fa-solid fa-coins"></i> +'+a.pts+'</div></div></label>').join("")||'<div style="color:#5b6478;font-size:12px;grid-column:1/-1;text-align:center;padding:14px">Все достижения уже выданы</div>';
+      $("achPoints").value="";$("achComment").value="";
+    }
+    function removeAch(name){const u=USERS.find(x=>x.id===curAchId);if(!u)return;u.achievements=u.achievements.filter(n=>n!==name);renderAchModal();showToast("Достижение «"+name+"» снято","fa-circle-minus");}
+    function closeAchModal(){$("achModal").classList.remove("open");curAchId=null;}
+    function saveAch(){
+      const u=USERS.find(x=>x.id===curAchId);if(!u){closeAchModal();return;}
+      const picked=Array.from(document.querySelectorAll("#achPick input:checked")).map(i=>i.value);
+      let added=0;picked.forEach(n=>{if(!u.achievements.includes(n)){u.achievements.push(n);const a=ACHIEVEMENTS.find(x=>x.name===n);if(a)u.points+=a.pts;added++;}});
+      const pts=parseInt($("achPoints").value)||0,op=$("achPointsOp").value;
+      if(pts){if(op==="add")u.points+=pts;else if(op==="sub")u.points=Math.max(0,u.points-pts);else if(op==="set")u.points=pts;}
+      closeAchModal();renderTopUsers();
+      if($("userDrawer").classList.contains("open"))openUserDrawer(u.id);
+      showToast("Изменения сохранены: +"+added+" достиж., баллы: "+u.points,"fa-circle-check");
+    }
+
+    /* ----- Топ пользователей (геймификация) ----- */
+    function renderTopUsers(){
+      const el=$("topUsers");if(!el)return;
+      const sorted=[...USERS].sort((a,b)=>b.points-a.points).slice(0,6);
+      const med=["🥇","🥈","🥉"];
+      el.innerHTML=sorted.map((u,i)=>(
+        '<div style="display:flex;align-items:center;gap:10px;padding:8px;background:#0f1218;border-radius:9px;cursor:pointer" onclick="openAchModal('+u.id+')">'+
+        (i<3?'<span style="font-size:16px">'+med[i]+'</span>':'<span style="width:18px;text-align:center;color:#5b6478;font-size:11px;font-weight:600">'+(i+1)+'</span>')+
+        '<div class="uav" style="background:'+u.grad+';width:30px;height:30px;font-size:11px">'+u.ini+'</div>'+
+        '<div style="flex:1;min-width:0"><div style="color:#fff;font-size:12px;font-weight:500;font-family:monospace">'+u.uid+'</div>'+
+        '<div style="color:#7a8194;font-size:10px">'+u.achievements.length+' достиж.</div></div>'+
+        '<b style="color:#f59e0b">'+u.points.toLocaleString("ru")+'</b>'+
+        '<i class="fa-solid fa-pen" style="color:#5b6478;font-size:10px;margin-left:4px"></i></div>'
+      )).join("");
+    }
+    renderTopUsers();
+
+    /* ----- Модалка достижений: список пользователей по UID ----- */
+    function renderAchUserList(){
+      const sel=$("achUser");if(!sel)return;
+      sel.innerHTML=USERS.map(u=>'<option value="'+u.id+'"'+(u.id===curAchId?" selected":"")+'>'+u.uid+" — "+u.points+" баллов · "+u.plan+"</option>").join("");
+    }
+
+    /* ===== SLIDE 3: Подписки ===== */
+    let SUB_TAB="internal", FILT_INT="", FILT_EXT="", USR_QUERY="";
+
+    document.querySelectorAll('.tabs').forEach(g=>{
+      g.querySelectorAll('.tab[data-subtab]').forEach(t=>{
+        t.addEventListener('click',()=>{
+          SUB_TAB=t.dataset.subtab;
+          const ti=$("subTabInternal"),te=$("subTabExternal");
+          if(ti&&te){ti.style.display=SUB_TAB==="internal"?"":"none";te.style.display=SUB_TAB==="external"?"":"none";}
+        });
+      });
+    });
+
+    function planChipBig(p){const m={"Pro+Плюс":"ch-p","Pro":"ch-p","Базовый":"ch-b","Бесплатный":"ch-s"};return '<span class="ch '+(m[p]||"ch-s")+'">'+p+"</span>";}
+
+    function renderInternalSubs(){
+      const tb=$("internalTbody");if(!tb)return;
+      const rows=USERS.filter(u=>{
+        if(u.internalPrice===0)return false;
+        if(USR_QUERY){const q=USR_QUERY.toUpperCase();if(!u.uid.includes(q))return false;}
+        if(FILT_INT==="Просрочка")return u.status==="Просрочка";
+        if(FILT_INT&&FILT_INT!=="Просрочка")return u.plan===FILT_INT;
+        return true;
+      });
+      tb.innerHTML=rows.map(u=>(
+        '<tr style="cursor:pointer" onclick="openUserDrawer('+u.id+')">'+
+        '<td style="font-family:monospace;color:#9d83ff;font-weight:600">'+u.uid+'</td>'+
+        '<td>'+planChipBig(u.plan)+'</td>'+
+        '<td style="color:#fff;font-weight:600">'+u.internalPrice+' ₽/мес</td>'+
+        '<td style="color:#a8b0c2">'+u.nextBill+'</td>'+
+        '<td><span class="ch ch-b">'+u.external.length+'</span></td>'+
+        '<td style="color:#a8b0c2"><i class="fa-solid fa-credit-card" style="margin-right:5px;color:#7a8194"></i>'+u.pay+'</td>'+
+        '<td>'+statusChip(u.status)+'</td>'+
+        '<td><i class="fa-solid fa-chevron-right" style="color:#5b6478"></i></td>'+
+        '</tr>'
+      )).join("")||'<tr><td colspan="8" style="text-align:center;padding:32px;color:#5b6478"><i class="fa-solid fa-magnifying-glass" style="margin-right:8px"></i>Не найдено пользователей по запросу <b style="color:#fff">'+USR_QUERY+'</b></td></tr>';
+      $("internalCount").textContent="Найдено: "+rows.length+(USR_QUERY?" по запросу «"+USR_QUERY+"»":"");
+    }
+
+    function renderExternalSubs(){
+      const tb=$("externalTbody");if(!tb)return;
+      const all=[];
+      USERS.forEach(u=>u.external.forEach(s=>all.push(Object.assign({},s,{uid:u.uid,uid_id:u.id}))));
+      const rows=all.filter(s=>{
+        if(USR_QUERY){const q=USR_QUERY.toUpperCase();if(!s.uid.includes(q))return false;}
+        if(FILT_EXT==="Просрочка")return s.status==="Просрочка";
+        if(FILT_EXT==="Развлечения"||FILT_EXT==="Работа"||FILT_EXT==="Музыка"||FILT_EXT==="Фитнес"||FILT_EXT==="Чтение")return s.cat===FILT_EXT;
+        if(FILT_EXT)return s.svc.includes(FILT_EXT);
+        return true;
+      });
+      const catChip={"Развлечения":"ch-b","Музыка":"ch-y","Работа":"ch-p","Фитнес":"ch-g","Чтение":"ch-p"};
+      const stChip={"Активна":"ch-g","Триал":"ch-y","Просрочка":"ch-r","Отменена":"ch-s"};
+      tb.innerHTML=rows.map(s=>(
+        '<tr style="cursor:pointer" onclick="openUserDrawer('+s.uid_id+')">'+
+        '<td style="color:#7a8194;font-family:monospace">#'+s.sid+'</td>'+
+        '<td style="font-family:monospace;color:#9d83ff;font-weight:600">'+s.uid+'</td>'+
+        '<td><i class="fa-solid '+s.icon+'" style="color:'+s.color+';margin-right:6px"></i>'+s.svc+'</td>'+
+        '<td><span class="ch '+(catChip[s.cat]||"ch-s")+'">'+s.cat+'</span></td>'+
+        '<td style="color:#fff;font-weight:500">'+s.price+' ₽/мес</td>'+
+        '<td style="color:'+(s.status==="Просрочка"?"#ef4444":"#a8b0c2")+'">'+s.next+'</td>'+
+        '<td style="color:#a8b0c2">'+s.pay+'</td>'+
+        '<td><span class="ch '+(stChip[s.status]||"ch-s")+'">'+s.status+'</span></td>'+
+        '</tr>'
+      )).join("")||'<tr><td colspan="8" style="text-align:center;padding:32px;color:#5b6478">Ничего не найдено</td></tr>';
+      $("externalCount").textContent="Подписок: "+rows.length+(USR_QUERY?" для "+USR_QUERY:"");
+    }
+
+    function searchSubsByUser(){
+      USR_QUERY=$("subUserSearch").value.trim();
+      renderInternalSubs();renderExternalSubs();
+    }
+
+    document.querySelectorAll('.fchip[data-iplan]').forEach(c=>c.addEventListener('click',()=>{
+      document.querySelectorAll('.fchip[data-iplan]').forEach(x=>x.classList.remove('act'));
+      c.classList.add('act');FILT_INT=c.dataset.iplan;renderInternalSubs();
+    }));
+    document.querySelectorAll('.fchip[data-eserv]').forEach(c=>c.addEventListener('click',()=>{
+      document.querySelectorAll('.fchip[data-eserv]').forEach(x=>x.classList.remove('act'));
+      c.classList.add('act');FILT_EXT=c.dataset.eserv;renderExternalSubs();
+    }));
+
+    renderInternalSubs();renderExternalSubs();
+
+    /* ===== SLIDE 4: Аналитика по сервисам ===== */
+    const AN_F={region:"",age:"",gender:"",plan:""};
+
+    function getAnalyticsData(){
+      const filtered=USERS.filter(u=>{
+        if(AN_F.region&&u.region!==AN_F.region)return false;
+        if(AN_F.age&&u.age!==AN_F.age)return false;
+        if(AN_F.gender&&u.gender!==AN_F.gender)return false;
+        if(AN_F.plan&&u.plan!==AN_F.plan)return false;
+        return true;
+      });
+      const subs=[];filtered.forEach(u=>u.external.forEach(s=>subs.push(s)));
+      return {users:filtered,subs};
+    }
+
+    function renderAnalytics(){
+      AN_F.region=$("anRegion").value;AN_F.age=$("anAge").value;AN_F.gender=$("anGender").value;AN_F.plan=$("anPlan").value;
+      const {users,subs}=getAnalyticsData();
+
+      const totalRevenue=subs.reduce((a,s)=>a+s.price,0);
+      const avgSubs=users.length?(subs.length/users.length).toFixed(1):"0";
+
+      const filterDesc=[];
+      if(AN_F.region)filterDesc.push("регион: "+AN_F.region);
+      if(AN_F.age)filterDesc.push("возраст: "+AN_F.age);
+      if(AN_F.gender)filterDesc.push("пол: "+AN_F.gender);
+      if(AN_F.plan)filterDesc.push("тариф: "+AN_F.plan);
+      $("anSummary").innerHTML=filterDesc.length?'<i class="fa-solid fa-filter" style="color:#9d83ff;margin-right:6px"></i>Активные фильтры: <b style="color:#fff">'+filterDesc.join(" · ")+'</b>':'<i class="fa-solid fa-circle-info" style="color:#5b6478;margin-right:6px"></i>Без фильтров — данные по всем пользователям';
+
+      $("anKpis").innerHTML=
+        '<div class="card"><div class="kpi-ic" style="background:rgba(124,92,255,.15);color:#9d83ff"><i class="fa-solid fa-users"></i></div><div class="kpi-l">Пользователей в срезе</div><div class="kpi-v">'+users.length.toLocaleString("ru")+'</div><div class="kpi-d up"><span class="sp">из '+USERS.length+' всего</span></div></div>'+
+        '<div class="card"><div class="kpi-ic" style="background:rgba(58,160,255,.15);color:#3aa0ff"><i class="fa-solid fa-rectangle-list"></i></div><div class="kpi-l">Внешних подписок</div><div class="kpi-v">'+subs.length+'</div><div class="kpi-d up"><span class="sp">всего в срезе</span></div></div>'+
+        '<div class="card"><div class="kpi-ic" style="background:rgba(34,197,94,.15);color:#22c55e"><i class="fa-solid fa-ruble-sign"></i></div><div class="kpi-l">Сумма платежей/мес</div><div class="kpi-v">'+totalRevenue.toLocaleString("ru")+' ₽</div><div class="kpi-d up"><span class="sp">оборот через нас</span></div></div>'+
+        '<div class="card"><div class="kpi-ic" style="background:rgba(245,158,11,.15);color:#f59e0b"><i class="fa-solid fa-layer-group"></i></div><div class="kpi-l">Среднее подписок / польз.</div><div class="kpi-v">'+avgSubs+'</div><div class="kpi-d up"><span class="sp">в срезе</span></div></div>';
+
+      // Топ сервисов
+      const byService={};subs.forEach(s=>{if(!byService[s.svc])byService[s.svc]={count:0,sum:0,icon:s.icon,color:s.color};byService[s.svc].count++;byService[s.svc].sum+=s.price;});
+      const services=Object.entries(byService).sort((a,b)=>b[1].count-a[1].count);
+      const maxSvc=services.length?services[0][1].count:1;
+      $("anServices").innerHTML=services.length?services.map(([n,d])=>(
+        '<div><div style="display:flex;justify-content:space-between;font-size:12px;color:#e6e9ef;margin-bottom:4px"><span><i class="fa-solid '+d.icon+'" style="color:'+d.color+';margin-right:7px"></i>'+n+'</span><span style="color:#7a8194">'+d.count+' · '+d.sum.toLocaleString("ru")+' ₽</span></div>'+
+        '<div class="progress"><div class="pf" style="width:'+(d.count/maxSvc*100).toFixed(0)+'%;background:linear-gradient(90deg,'+d.color+',#3aa0ff)"></div></div></div>'
+      )).join(""):'<div style="text-align:center;padding:24px;color:#5b6478"><i class="fa-solid fa-ghost" style="font-size:24px;margin-bottom:8px;display:block"></i>В выбранном срезе нет подписок</div>';
+
+      // Категории
+      const byCat={};subs.forEach(s=>{byCat[s.cat]=(byCat[s.cat]||0)+1;});
+      const cats=Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+      const maxCat=cats.length?cats[0][1]:1;
+      const catColors={"Развлечения":"#3aa0ff","Музыка":"#f59e0b","Работа":"#9d83ff","Фитнес":"#22c55e","Чтение":"#9d83ff"};
+      $("anCategories").innerHTML=cats.length?cats.map(([n,c])=>(
+        '<div><div style="display:flex;justify-content:space-between;font-size:12px;color:#e6e9ef;margin-bottom:4px"><span>'+n+'</span><span style="color:#7a8194">'+c+' подписок · '+(c/subs.length*100).toFixed(0)+'%</span></div>'+
+        '<div class="progress"><div class="pf" style="width:'+(c/maxCat*100).toFixed(0)+'%;background:'+(catColors[n]||"#7c5cff")+'"></div></div></div>'
+      )).join(""):'<div style="text-align:center;padding:24px;color:#5b6478">Нет данных</div>';
+
+      // Кросс-таблица возраст × категория
+      const ages=["18–24","25–34","35–44","45+"];
+      const cols=["Развлечения","Музыка","Работа","Фитнес","Чтение"];
+      const rows=ages.map(a=>{
+        const inGroup=USERS.filter(u=>{
+          if(u.age!==a)return false;
+          if(AN_F.region&&u.region!==AN_F.region)return false;
+          if(AN_F.gender&&u.gender!==AN_F.gender)return false;
+          if(AN_F.plan&&u.plan!==AN_F.plan)return false;
+          return true;
+        });
+        if(!inGroup.length)return null;
+        const total=inGroup.reduce((s,u)=>s+u.external.length,0);
+        const cells=cols.map(c=>{
+          const usersWith=inGroup.filter(u=>u.external.some(s=>s.cat===c)).length;
+          return Math.round(usersWith/inGroup.length*100);
+        });
+        return {age:a,n:inGroup.length,cells,avg:(total/inGroup.length).toFixed(1)};
+      }).filter(Boolean);
+      const tbody=$("anCross").querySelector("tbody");
+      tbody.innerHTML=rows.length?rows.map(r=>(
+        '<tr><td style="color:#fff;font-weight:500">'+r.age+' <span style="color:#5b6478;font-weight:400;font-size:11px">('+r.n+' польз.)</span></td>'+
+        r.cells.map(p=>{
+          const op=Math.max(.08,p/100);
+          return '<td><div style="display:inline-block;background:rgba(124,92,255,'+op.toFixed(2)+');color:'+(p>50?"#fff":"#a8b0c2")+';padding:5px 12px;border-radius:6px;font-weight:600;min-width:48px;text-align:center">'+p+'%</div></td>';
+        }).join("")+
+        '<td style="color:#22c55e;font-weight:600">'+r.avg+'</td></tr>'
+      )).join(""):'<tr><td colspan="7" style="text-align:center;padding:24px;color:#5b6478">В срезе нет данных по возрастным группам</td></tr>';
+    }
+    function resetAnalytics(){["anRegion","anAge","anGender","anPlan"].forEach(id=>$(id).value="");renderAnalytics();}
+    renderAnalytics();
+
+    /* ESC закрывает оверлеи */
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"){closeDrawer();closePlanModal();closeAchModal();}});
+  </script>
+</body>
+</html>
